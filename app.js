@@ -197,19 +197,57 @@
   function renderGear(){
     const total=gear.reduce((n,g)=>n+g.weight*g.quantity,0);
     const prepared=gear.filter(g=>g.prepared).reduce((n,g)=>n+g.weight*g.quantity,0);
-    app.innerHTML=`<section class="screen-shell gear-screen"><header class="screen-masthead"><div class="screen-code">VK / FIELD SYSTEM <span>02 — EQUIPMENT</span></div><div class="page-heading"><div><div class="section-kicker">MÓDULO 02 / CARGA Y PREPARACIÓN</div><h1>Inventario</h1><p class="screen-deck">Control de equipo, cantidades y peso de salida.</p></div><button class="primary" id="addGear">+ Añadir equipo</button></div></header>
-      <section class="screen-metrics"><div class="screen-block-label">LECTURA DE CARGA <span>LIVE DATA</span></div><div class="stats"><div class="stat"><span>Peso total</span><strong>${formatWeight(total)}</strong></div><div class="stat"><span>Preparado</span><strong>${formatWeight(prepared)}</strong></div><div class="stat"><span>Preparación</span><strong>${pct()}%</strong></div></div></section>
-      <section class="screen-workspace gear-workspace"><div class="screen-block-label">01 / MATERIAL Y CATEGORÍAS</div><label class="search-field">Buscar material<input id="gearSearch" type="search" value="${escapeAttr(gearSearch)}" placeholder="Nombre, categoría o notas"></label>
-      <div class="filters">${["Todos",...CATEGORIES].map(c=>`<button class="${gearFilter===c?"active":""}" data-filter="${c}">${c}</button>`).join("")}</div>
-      <div class="gear-list">${gear.filter(g=>(gearFilter==="Todos"||g.category===gearFilter)&&(!gearSearch||[g.name,g.category,g.notes].join(" ").toLowerCase().includes(gearSearch.toLowerCase()))).map(g=>`<div class="gear-row"><input type="checkbox" data-prepare="${g.id}" ${g.prepared?"checked":""}><div><h3>${escapeHTML(g.name)}</h3><p>${g.category} · ×${g.quantity} · ${formatWeight(g.weight*g.quantity)}${g.notes?" · "+escapeHTML(g.notes):""}</p></div><div class="gear-actions"><button data-edit="${g.id}" aria-label="Editar">Editar</button><button data-delete="${g.id}" aria-label="Eliminar">×</button></div></div>`).join("")||'<p>No hay objetos que coincidan.</p>'}</div></section></section>`;
+    const ready=gear.filter(g=>g.prepared).length;
+    const groups=[
+      {label:"Refugio",category:"Refugio",image:"https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=700&q=80"},
+      {label:"Mochila",category:"Mochila",image:"https://images.unsplash.com/photo-1622260614153-03223fb72052?auto=format&fit=crop&w=700&q=80"},
+      {label:"Cocina",category:"Cocina",image:"https://images.unsplash.com/photo-1475483768296-6163e08872a1?auto=format&fit=crop&w=700&q=80"},
+      {label:"Vestimenta",category:"Ropa",image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=80"},
+      {label:"Orientación",category:"Orientación",image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80"},
+      {label:"Seguridad",category:"Seguridad",image:"https://images.unsplash.com/photo-1603398938378-e54eab446dde?auto=format&fit=crop&w=700&q=80"}
+    ];
+    const visible=gear.filter(g=>(gearFilter==="Todos"||g.category===gearFilter)&&(!gearSearch||[g.name,g.category,g.notes].join(" ").toLowerCase().includes(gearSearch.toLowerCase())));
+    const categoryLabel=gearFilter==="Todos"?"Todo el equipo":gearFilter;
+    app.innerHTML=`<section class="screen-shell gear-screen gear-mobile">
+      <header class="gear-hero">
+        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1100&q=85" alt="" aria-hidden="true">
+        <div class="gear-hero-shade"></div>
+        <div class="gear-hero-copy"><h1>Inventario</h1><p>Control de equipo y material</p></div>
+      </header>
+      <section class="gear-status">
+        <div class="gear-status-heading"><strong>ESTADO DEL EQUIPO</strong><span>Preparación</span></div>
+        <div class="gear-progress"><i style="width:${pct()}%"></i></div>
+        <div class="gear-stats">
+          <div><strong>${gear.length}</strong><span>Artículos</span></div>
+          <div><strong>${formatWeight(total)}</strong><span>Peso total</span></div>
+          <div><strong>${ready} / ${gear.length}</strong><span>Preparados</span></div>
+        </div>
+      </section>
+      <section class="gear-category-grid" aria-label="Categorías de equipo">
+        ${groups.map(g=>`<button class="gear-category-tile ${gearFilter===g.category?"selected":""}" data-category="${g.category}" style="--tile-image:url('${g.image}')"><span>${g.label}</span></button>`).join("")}
+      </section>
+      <section class="gear-tools">
+        <label class="gear-search"><span aria-hidden="true">⌕</span><input id="gearSearch" type="search" value="${escapeAttr(gearSearch)}" placeholder="Buscar en el inventario..." aria-label="Buscar en el inventario"></label>
+        <button class="gear-reset-filter" id="clearGearFilter" aria-label="Mostrar todas las categorías" title="Mostrar todas las categorías">☷</button>
+      </section>
+      <section class="gear-items-section">
+        <div class="gear-list-heading"><strong>${escapeHTML(categoryLabel.toUpperCase())}</strong><span>${visible.length} elementos</span></div>
+        <div class="gear-list">${visible.map(g=>`<article class="gear-row">
+          <label class="gear-check" aria-label="Marcar ${escapeAttr(g.name)} como preparado"><input type="checkbox" data-prepare="${g.id}" ${g.prepared?"checked":""}><span></span></label>
+          <div class="gear-item-copy"><h3>${escapeHTML(g.name)}</h3><p>${escapeHTML(g.category)} · ${g.quantity} ${g.quantity===1?"unidad":"unidades"}</p><small>♟ ${formatWeight(g.weight*g.quantity)}</small>${g.notes?`<small class="gear-note">${escapeHTML(g.notes)}</small>`:""}</div>
+          <div class="gear-actions"><button data-edit="${g.id}" aria-label="Editar ${escapeAttr(g.name)}">Editar</button><button data-delete="${g.id}" aria-label="Eliminar ${escapeAttr(g.name)}">×</button></div>
+        </article>`).join("")||'<p class="gear-empty">No hay material en esta categoría o que coincida con la búsqueda.</p>'}</div>
+      </section>
+      <button class="gear-add-fab" id="addGear">＋ <span>Añadir equipo</span></button>
+    </section>`;
     document.querySelector("#addGear").onclick=()=>openItem();
     document.querySelector("#gearSearch").oninput=e=>{const pos=e.target.selectionStart;gearSearch=e.target.value;renderGear();const field=document.querySelector("#gearSearch");field.focus();field.setSelectionRange(pos,pos);};
-    app.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{gearFilter=b.dataset.filter;renderGear();});
+    app.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{gearFilter=gearFilter===b.dataset.category?"Todos":b.dataset.category;renderGear();});
+    document.querySelector("#clearGearFilter").onclick=()=>{gearFilter="Todos";renderGear();};
     app.querySelectorAll("[data-prepare]").forEach(c=>c.onchange=async()=>{const g=gear.find(x=>x.id===c.dataset.prepare);g.prepared=c.checked;await put("gear",g);renderGear();});
     app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openItem(gear.find(g=>g.id===b.dataset.edit)));
     app.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{if(confirm("¿Eliminar este objeto?")){await remove("gear",b.dataset.delete);gear=await getAll("gear");renderGear();}});
   }
-
 
   function openItem(item){
     const f=document.querySelector("#itemForm");
