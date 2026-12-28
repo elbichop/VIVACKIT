@@ -16,7 +16,7 @@
   let guideSearch = "";
   let currentGuide = null;
   let prepItems = [];
-  let homeSettings = {id:"home",title:"VIVAC KIT",subtitle:"Cuaderno de campo y equipo personal",image:"./assets/field-cover.svg"};
+  let homeSettings = {id:"home",title:"VIVAC KIT",subtitle:"EXPLORA • PLANIFICA • DISFRUTA",image:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=85"};
 
   const seedGear = [
     {id:cryptoId(),name:"Mochila 40 L",category:"Mochila",quantity:1,weight:1200,prepared:false,notes:"Ajustar correas antes de salir"},
@@ -164,7 +164,7 @@
     const lastDate=latest?formatDate(latest.date):"Sin registros";
     const distance=latest&&Number(latest.distance)>0?Number(latest.distance).toLocaleString("es-ES",{maximumFractionDigits:1})+" km":"—";
     const ascent=latest&&Number(latest.ascent)>0?Math.round(Number(latest.ascent)).toLocaleString("es-ES")+" m":"—";
-    app.innerHTML = `<section class="home-screen home-reference"><section class="home-hero"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=85" alt="Cumbres de montaña entre bosques"><div class="home-hero-shade"></div><div class="home-hero-top"><div class="home-brand-lockup"><svg class="home-mountain-mark" viewBox="0 0 150 82" aria-hidden="true"><path d="M5 70 48 14l16 22 13-16 68 50-37-23-14 12-18-20-15 19-16-13z" fill="none" stroke="currentColor" stroke-width="5"/><path d="m31 70 18-25 12 14 15-22 15 18 11-13 22 28" fill="none" stroke="currentColor" stroke-width="4"/></svg><div class="home-brand-name">${brandTitle}</div><div class="home-tagline">EXPLORA <i>•</i> PLANIFICA <i>•</i> DISFRUTA</div></div><button class="home-edit" id="editHome" aria-label="Ajustes de portada">⚙</button></div></section>
+    app.innerHTML = `<section class="home-screen home-reference"><section class="home-hero"><img src="${escapeAttr(homeSettings.image)}" alt="Cumbres de montaña entre bosques"><div class="home-hero-shade"></div><div class="home-hero-top"><div class="home-brand-lockup"><svg class="home-mountain-mark" viewBox="0 0 150 82" aria-hidden="true"><path d="M5 70 48 14l16 22 13-16 68 50-37-23-14 12-18-20-15 19-16-13z" fill="none" stroke="currentColor" stroke-width="5"/><path d="m31 70 18-25 12 14 15-22 15 18 11-13 22 28" fill="none" stroke="currentColor" stroke-width="4"/></svg><div class="home-brand-name">${brandTitle}</div><div class="home-tagline">${escapeHTML(homeSettings.subtitle)}</div></div><button class="home-edit" id="editHome" aria-label="Ajustes de portada">⚙</button></div></section>
     <section class="home-feature-grid" aria-label="Secciones principales">
       <button class="home-feature home-feature-inventory" data-view="gear"><span class="home-feature-icon">♧</span><span class="home-feature-copy"><strong>Inventario</strong><small>Tu equipo, siempre listo</small></span><span class="home-feature-arrow">›</span></button>
       <button class="home-feature home-feature-guides" data-view="guides"><span class="home-feature-icon">⌁</span><span class="home-feature-copy"><strong>Guías</strong><small>Aprende y domina</small></span><span class="home-feature-arrow">›</span></button>
