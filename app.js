@@ -194,44 +194,9 @@
     app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 03</div><h1>Guías de campo</h1></div></div><div class="guide-grid">${guides.map((g,i)=>`<button class="guide-card" data-guide="${i}"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><div><span>${g.ref}</span><h2>${g.title}</h2><p>${g.summary}</p></div></button>`).join("")}</div>`;
     app.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>{currentGuide=Number(b.dataset.guide);renderGuides();});
   }
-  function knotDiagram(name,step){
-    const key=name.toLowerCase();
-    const diagrams={
-      "ocho de tope":[
-        '<path d="M12 30 H43 C65 30 65 9 84 9 C104 9 108 31 88 37 L65 48" />',
-        '<path d="M12 30 H42 C66 30 67 8 86 9 C106 10 108 31 88 38 L69 48 C57 55 48 46 54 36" />',
-        '<path d="M12 30 H42 C66 30 67 8 86 9 C106 10 108 31 88 38 L69 48 C57 55 48 46 54 36 C60 25 72 26 78 35" />',
-        '<path d="M12 30 H43 C62 30 66 10 84 10 C101 10 107 29 92 38 C78 47 67 52 59 43 C51 35 58 26 69 27 C80 28 83 39 74 44" />'
-      ],
-      "as de guía":[
-        '<path d="M12 18 H45 C68 18 70 48 49 48 C30 48 29 26 46 26" />',
-        '<path d="M12 18 H45 C68 18 70 48 49 48 C30 48 29 26 46 26 L66 26" />',
-        '<path d="M12 18 H45 C68 18 70 48 49 48 C30 48 29 26 46 26 L66 26 C82 26 91 17 104 17" />',
-        '<path d="M12 18 H45 C68 18 70 48 49 48 C30 48 29 26 46 26 L66 26 C82 26 91 17 104 17 L104 38 C91 38 81 30 66 30" />'
-      ],
-      "ballestrinque":[
-        '<path d="M12 16 H108 M12 48 H108" stroke-dasharray="3 4"/><path d="M18 18 C40 18 42 46 62 46 C83 46 83 18 104 18" />',
-        '<path d="M12 16 H108 M12 48 H108" stroke-dasharray="3 4"/><path d="M18 18 C40 18 42 46 62 46 C83 46 83 18 104 18 L104 45" />',
-        '<path d="M12 16 H108 M12 48 H108" stroke-dasharray="3 4"/><path d="M18 18 C40 18 42 46 62 46 C83 46 83 18 104 18 C84 18 82 46 62 46" />',
-        '<path d="M12 16 H108 M12 48 H108" stroke-dasharray="3 4"/><path d="M18 18 C40 18 42 46 62 46 C83 46 83 18 104 18 M62 46 C82 46 84 18 104 18" />'
-      ],
-      "nudo llano":[
-        '<path d="M12 18 L108 46" /><path d="M12 46 L108 18" stroke="#A18E6B"/>',
-        '<path d="M12 18 C42 18 42 46 66 46 L108 46" /><path d="M12 46 L48 46 C70 46 70 18 108 18" stroke="#A18E6B"/>',
-        '<path d="M12 18 C42 18 42 46 66 46 L108 46" /><path d="M12 46 L48 46 C70 46 70 18 108 18" stroke="#A18E6B"/><path d="M48 46 C57 36 57 28 48 18" stroke-dasharray="3 3"/>',
-        '<path d="M12 18 C40 18 45 34 60 34 C75 34 80 46 108 46" /><path d="M12 46 C40 46 45 30 60 30 C75 30 80 18 108 18" stroke="#A18E6B"/>'
-      ]
-    };
-    const paths=diagrams[key];
-    if(!paths) return '<svg viewBox="0 0 120 62" role="img" aria-label="Paso de revisión"><path d="M12 31 H108" stroke="#53664A" stroke-width="6" stroke-linecap="round"/><path d="M25 18 V44 M95 18 V44" stroke="#A18E6B" stroke-width="3"/></svg>';
-    const post=key==="ballestrinque"?'<rect x="55" y="5" width="12" height="52" rx="5" fill="#A18E6B" opacity=".38" stroke="#777C6A" stroke-width="1.5"/>':"";
-    const p=paths[Math.min(step,paths.length-1)];
-    return '<svg viewBox="0 0 120 62" role="img" aria-label="'+name+', paso '+(step+1)+'">'+post+'<g fill="none" stroke="#53664A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+p+'</g><circle cx="12" cy="30" r="3" fill="#29382C"/><path d="M103 25 L111 30 L103 35" fill="none" stroke="#A18E6B" stroke-width="2"/></svg>';
-  }
-
   function renderGuideDetail(){
     const g=guides[currentGuide];
-    app.innerHTML=`<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>${g.ref}</span></div><section class="guide-detail"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><article><div class="section-kicker">${g.ref}</div><h1>${g.title}</h1><p>${g.summary}</p>${g.sections.map(s=>`<section class="guide-topic"><h3>${s[0]}</h3><p>${s[1]}</p>${s[3]?`<div class="step-guide"><h4>Procedimiento paso a paso</h4><ol>${s[3].map(step=>`<li>${step}</li>`).join("")}</ol><div class="rope-sequence" aria-label="Secuencia visual específica del nudo">${s[3].map((step,n)=>`<div class="rope-step"><div class="rope-step-head"><span>${String(n+1).padStart(2,"0")}</span><small>${["INICIO","FORMACIÓN","RECORRIDO","AJUSTE"][Math.min(n,3)]}</small></div>${knotDiagram(s[0],n)}</div>`).join("")}</div><p class="diagram-note">Esquemas propios de cada nudo. La cuerda de trabajo aparece en verde; los extremos o cruces auxiliares, en ocre. Practica primero sin carga.</p></div>`: ""}<div class="warning">${s[2]}</div></section>`).join("")}<p class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional. Para nudos de carga, escalada o rescate, recibe instrucción presencial cualificada.</p></article></section>`;
+    app.innerHTML=`<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>${g.ref}</span></div><section class="guide-detail"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><article><div class="section-kicker">${g.ref}</div><h1>${g.title}</h1><p>${g.summary}</p>${g.sections.map(s=>`<section class="guide-topic"><h3>${s[0]}</h3><p>${s[1]}</p>${s[3]?`<div class="step-guide"><h4>Procedimiento paso a paso</h4><ol>${s[3].map(step=>`<li>${step}</li>`).join("")}</ol><figure class="knot-figure"><img src="${({"Ocho de tope":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-2.png","As de guía":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-1.png","Ballestrinque":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-3.png","Nudo llano":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-4.png"}[s[0]]||"")}" alt="Secuencia ilustrada del nudo ${s[0]}, NOAA" loading="lazy"><figcaption>Ilustración: NOAA · <a href="https://oceanservice.noaa.gov/education/dyw-tied-up-in-knots.html" target="_blank" rel="noopener">Ver guía original y fuente</a></figcaption></figure><p class="diagram-note">Sigue la secuencia ilustrada y después repite el procedimiento con una cuerda de práctica. Identifica el chicote (extremo libre) y el firme (tramo largo).</p></div>`: ""}<div class="warning">${s[2]}</div></section>`).join("")}<p class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional. Para nudos de carga, escalada o rescate, recibe instrucción presencial cualificada.</p></article></section>`;
     document.querySelector("#guideBack").onclick=()=>{currentGuide=null;renderGuides();};
   }
 
