@@ -222,16 +222,27 @@
     app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 03</div><h1>Guías de campo</h1></div></div><div class="guide-grid">${guides.map((g,i)=>`<button class="guide-card" data-guide="${i}"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><div><span>${g.ref}</span><h2>${g.title}</h2><p>${g.summary}</p></div></button>`).join("")}</div>`;
     app.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>{currentGuide=Number(b.dataset.guide);renderGuides();});
   }
+
+  function knotStepArt(name,index,total){
+    const n=name.toLowerCase(),step=index+1;
+    const post=n.includes("ballestrinque")||n.includes("tensor")||n.includes("prusik")||n.includes("farrimond");
+    const join=n.includes("escota")||n.includes("llano"),loop=n.includes("guía")||n.includes("corredizo")||n.includes("ocho"),stone=n.includes("piedra");
+    let rope="";
+    if(n.includes("prusik"))rope='<path d="M96 16V108" stroke="#667653" stroke-width="12"/><path d="M34 28 C34 8 68 8 68 28 L68 88 C68 108 34 108 34 88 Z" fill="none" stroke="#a18b68" stroke-width="8"/><path d="M34 42 Q82 28 68 42 M34 60 Q82 46 68 60 M34 78 Q82 64 68 78" fill="none" stroke="#a18b68" stroke-width="7"/>';
+    else if(post)rope='<path d="M128 12V108" stroke="#9a927e" stroke-width="18" stroke-linecap="round"/><path d="M18 88 C55 88 55 25 95 25 S150 50 95 55 S38 55 38 88" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/><path d="M20 34 Q92 12 118 34 M20 51 Q92 29 118 51 M20 68 Q92 46 118 68" fill="none" stroke="#a18b68" stroke-width="7"/>';
+    else if(join)rope='<path d="M20 35 Q50 8 82 35 L82 90 Q50 116 20 90 Z" fill="none" stroke="#667653" stroke-width="9"/><path d="M175 35 Q125 30 88 48 Q60 65 88 82 Q124 98 175 85" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/>';
+    else if(stone)rope='<path d="M20 45 Q95 8 175 45 L160 100 Q95 72 35 100Z" fill="#c6c1b2" stroke="#9b9688" stroke-width="2"/><ellipse cx="96" cy="58" rx="26" ry="19" fill="#b4a58c" stroke="#897a64" stroke-width="2"/><path d="M25 92 Q95 123 168 92" fill="none" stroke="#a18b68" stroke-width="8"/>';
+    else if(loop)rope='<path d="M20 80 C20 15 145 15 145 80 C145 110 75 110 75 70 C75 48 110 45 110 70" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/><path d="M110 70 Q145 95 178 45" fill="none" stroke="#667653" stroke-width="8" stroke-linecap="round"/>';
+    else rope='<path d="M20 42 Q55 5 90 42 Q125 80 160 42" fill="none" stroke="#667653" stroke-width="9" stroke-linecap="round"/><path d="M20 82 Q55 119 90 82 Q125 45 160 82" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 196 126" role="img" aria-label="Esquema orientativo del paso '+step+' de '+total+'"><rect x="1" y="1" width="194" height="124" fill="#f8f6ef" stroke="#d7d1c2"/>'+rope+'<path d="M156 16h14m-6-5 6 5-6 5" fill="none" stroke="#53664a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="15" font-size="8" fill="#53664a" font-family="monospace">PASO '+String(step).padStart(2,"0")+'</text><text x="184" y="118" text-anchor="end" font-size="7" fill="#777c6a" font-family="monospace">ESQUEMA DIDÁCTICO</text></svg>';
+  }
   function renderGuideDetail(){
     const g=guides[currentGuide];
-    const knotVisuals={};
-    const originalVisuals={};
-    app.innerHTML=`<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>${g.ref}</span></div><section class="guide-detail"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><article><div class="section-kicker">${g.ref}</div><h1>${g.title}</h1><p>${g.summary}</p>${g.sections.map(s=>{
-      const visual=knotVisuals[s[0]];
-      const original=originalVisuals[s[0]];
-      return `<section class="guide-topic"><h3>${s[0]}</h3><p>${s[1]}</p>${s[3]?`<div class="step-guide"><h4>Procedimiento paso a paso</h4><ol>${s[3].map(step=>`<li>${step}</li>`).join("")}</ol>
-      ${visual?`<figure class="knot-figure knot-new-figure"><img src="${visual.image}" alt="Fotografía del nudo ${s[0]} terminado" loading="lazy"><figcaption>${visual.source} · Imagen del nudo terminado.</figcaption><span class="knot-animation-link">Secuencia y pasos disponibles sin conexión</span></figure>`:original?`<figure class="knot-figure"><img src="${original}" alt="Secuencia ilustrada del nudo ${s[0]}, NOAA" loading="lazy"><figcaption>Ilustración: NOAA · Material gráfico local</figcaption></figure>`:s[0]==="Amarre de piedra (Stone / Pebble Hitch)"?`<div class="knot-reference-note">Este amarre tiene variantes y no he encontrado una secuencia gráfica fiable y normalizada. Practícalo primero con poca tensión y comprueba que no daña la lona.</div>`:""}${visual||original?`<p class="diagram-note">La imagen muestra el montaje terminado. Para ver la formación de cada vuelta, abre la secuencia animada enlazada.</p>`:""}</div>`:""}<div class="warning">${s[2]}</div></section>`;
-    }).join("")}<div class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional. Para nudos de carga, escalada o rescate, recibe instrucción presencial cualificada.</div>${g.title==="NUDOS"?`<p class="diagram-note">Guía local: los procedimientos escritos están disponibles sin conexión. Los diagramas ilustrados específicos de cada nudo quedan pendientes de incorporar.</p>`:""}</article></section>`;
+    app.innerHTML='<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>'+g.ref+'</span></div><section class="guide-detail"><img src="'+g.image+'" alt=""><article><div class="section-kicker">'+g.ref+' / GUÍA SIN CONEXIÓN</div><h1>'+g.title+'</h1><p>'+g.summary+'</p>'+g.sections.map(s=>{
+      const isKnot=g.title==="NUDOS"&&s[3];
+      const steps=s[3]?(isKnot?'<div class="knot-step-grid">'+s[3].map((step,i)=>'<figure class="knot-step"><div class="knot-step-art">'+knotStepArt(s[0],i,s[3].length)+'</div><figcaption><b>'+String(i+1).padStart(2,"0")+'</b><span>'+step+'</span></figcaption></figure>').join("")+'</div>':'<ol>'+s[3].map(step=>'<li>'+step+'</li>').join("")+'</ol>'):"";
+      return '<section class="guide-topic"><h3>'+s[0]+'</h3><p>'+s[1]+'</p>'+(s[3]?'<div class="step-guide"><h4>'+(isKnot?'Cómo hacerlo · paso a paso':'Procedimiento')+'</h4>'+steps+'</div>':"")+'<div class="warning">'+s[2]+'</div></section>';
+    }).join("")+'<div class="data-note">Contenido y esquemas guardados en la aplicación. Los dibujos son esquemas didácticos simplificados: practica cada técnica sin carga y comprueba el montaje antes de usarlo. No uses estos nudos para escalada, rescate, suspensión de personas ni cargas críticas.</div></article></section>';
     document.querySelector("#guideBack").onclick=()=>{currentGuide=null;renderGuides();};
   }
 
