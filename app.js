@@ -13,6 +13,7 @@
   let gearFilter = "Todos";
   let currentGuide = null;
   let prepItems = [];
+  let homeSettings = {id:"home",title:"Prepara tu próxima salida",subtitle:"Cuaderno de campo y equipo personal",image:"https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1200&q=82"};
 
   const seedGear = [
     {id:cryptoId(),name:"Mochila 40 L",category:"Mochila",quantity:1,weight:1200,prepared:false,notes:"Ajustar correas antes de salir"},
@@ -35,9 +36,12 @@
       ["Tipos de refugio","Tienda, bivaque o refugio gestionado requieren distintos niveles de preparación. Comprueba horarios, capacidad y normativa antes de contar con un refugio.","No asumas que una zona permite acampada. Verifica las restricciones vigentes."]
       ,["Lugar de pernocta","Busca terreno estable, drenado y protegido sin dañar vegetación. Evita cauces secos, zonas expuestas y árboles inestables.","Respeta distancias, señales y condiciones locales."]
     ]},
-    {title:"NUDOS",ref:"FN-03",image:"https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=70",summary:"Nudos útiles para asegurar y organizar el equipo.",sections:[
-      ["Nudo ocho","Útil para formar una lazada fija al extremo de una cuerda. La práctica y la inspección son esenciales.","Hazlo bajo supervisión y verifica siempre carga, desgaste y sistema completo."]
-      ,["Ballestrinque y as de guía","El ballestrinque sirve para unir el extremo de una cuerda a un objeto; el as de guía forma una lazada de posición estable.","No improvises usos para los que no tengas formación. Asegura cualquier sistema con comprobaciones adecuadas."]
+    {title:"NUDOS",ref:"FN-03",image:"https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=70",summary:"Nudos básicos para campamento y organización de cuerdas.",sections:[
+      ["Ocho de tope","Se utiliza como tope para evitar que una cuerda escape por un pasador o sistema compatible. Forma una gaza, pasa el chicote por detrás del firme y vuelve a introducirlo por la gaza siguiendo el recorrido.","Aprende con una cuerda de práctica. No es un sistema de aseguramiento por sí solo.",["Forma una gaza dejando suficiente cabo libre.","Cruza el chicote por detrás del tramo principal.","Pasa el chicote por el interior de la gaza.","Ajusta tirando de ambos lados y comprueba que la figura queda limpia."]],
+      ["As de guía","Forma una gaza fija que suele poder deshacerse después de una carga moderada. La longitud del cabo y el remate dependen del uso y del estándar enseñado.","No lo uses para escalada, rescate ni cargas sobre personas sin formación presencial y sistema certificado.",["Haz una pequeña gaza en el tramo firme.","Pasa el chicote desde abajo por la gaza.","Lleva el chicote por detrás del tramo firme.","Vuelve a introducirlo por la gaza y ajusta sin cruzar los cabos."]],
+      ["Ballestrinque","Nudo rápido para sujetar provisionalmente una cuerda a un poste o elemento adecuado. Puede deslizarse o aflojarse con cargas variables.","No confíes en él como único anclaje ni para cargas humanas.",["Rodea el poste con la cuerda.","Cruza el cabo por encima del primer tramo.","Da una segunda vuelta y pasa el cabo por debajo del cruce.","Ajusta y comprueba deslizamiento antes de usarlo."]],
+      ["Nudo llano","Une dos cabos de diámetro y material similares en usos ligeros, por ejemplo cerrar un paquete. No es apropiado para unir cuerdas de seguridad.","Puede volcarse con materiales o diámetros distintos. No lo uses en escalada, rescate ni cargas críticas.",["Cruza el cabo derecho sobre el izquierdo y pasa por debajo.","Cruza ahora el cabo izquierdo sobre el derecho.","Pasa por debajo en sentido contrario al primer cruce.","Ajusta dejando los dos chicotes paralelos al firme."]],
+      ["Tensión y cuidado de cuerdas","Para tensar un toldo ligero, utiliza sistemas comerciales adecuados o aprende un tensor con supervisión. Revisa abrasión, cortes y compatibilidad del material.","No ancles a árboles jóvenes, ramas muertas, señales ni elementos frágiles.",["Elige un punto de anclaje permitido y estable.","Comprueba cuerda, diámetro y carga admisible del fabricante.","Practica el sistema de tensión en el suelo, sin personas debajo.","Revisa estabilidad y afloja si cambia el viento o la carga."]]
     ]},
     {title:"AGUA",ref:"FN-04",image:"https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=70",summary:"Estimaciones y tratamiento responsable.",sections:[
       ["Necesidades de hidratación","El consumo varía con la persona, el calor, el frío, la carga y el esfuerzo. Lleva una reserva ajustada al recorrido y confirma fuentes fiables.","No uses una cifra fija como garantía de seguridad."]
@@ -65,8 +69,8 @@
 
   function openDB(){
     return new Promise((resolve,reject)=>{
-      const req=indexedDB.open("vivac-kit-db",1);
-      req.onupgradeneeded=()=>{ const d=req.result; if(!d.objectStoreNames.contains("gear"))d.createObjectStore("gear",{keyPath:"id"}); if(!d.objectStoreNames.contains("diary"))d.createObjectStore("diary",{keyPath:"id"}); };
+      const req=indexedDB.open("vivac-kit-db",2);
+      req.onupgradeneeded=()=>{ const d=req.result; if(!d.objectStoreNames.contains("gear"))d.createObjectStore("gear",{keyPath:"id"}); if(!d.objectStoreNames.contains("diary"))d.createObjectStore("diary",{keyPath:"id"}); if(!d.objectStoreNames.contains("settings"))d.createObjectStore("settings",{keyPath:"id"}); };
       req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
     });
   }
@@ -79,8 +83,10 @@
     db=await openDB();
     gear=await getAll("gear");
     entries=await getAll("diary");
+    const savedSettings=await getAll("settings"); if(savedSettings.length)homeSettings={...homeSettings,...savedSettings[0]};
     if(!gear.length){ for(const g of seedGear) await put("gear",g); gear=[...seedGear]; }
     document.querySelector("#itemCategory").innerHTML=CATEGORIES.map(c=>`<option>${c}</option>`).join("");
+    bindHomeSettings();
     bind();
     renderView("home");
     if("serviceWorker" in navigator) navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
@@ -118,7 +124,7 @@
   function renderView(view){
     currentView=view;
     document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
-    if(view==="home")renderHome(); if(view==="gear")renderGear(); if(view==="guides")renderGuides(); if(view==="prepare")renderPrepare(); if(view==="diary")renderDiary();
+    if(view==="home")renderHome(); if(view==="gear")renderGear(); if(view==="guides")renderGuides(); if(view==="map")renderMap(); if(view==="diary")renderDiary();
     app.scrollTo?.(0,0); window.scrollTo({top:0,behavior:"instant"});
   }
 
@@ -127,20 +133,28 @@
 
   function renderHome(){
     const p=pct();
-    app.innerHTML=`<section class="hero">
-      <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1200&q=82" alt="Vivac de montaña al aire libre" onerror="this.style.opacity=.15">
-      <div class="hero-overlay"><div class="section-kicker" style="color:#f1eee4">FIELD NOTES / 01</div><h1>Prepara tu próxima salida</h1><p>Cuaderno de campo y equipo personal</p></div>
-    </section>
+    app.innerHTML=`<section class="hero"><img src="${escapeAttr(homeSettings.image)}" alt="Imagen de portada" onerror="this.style.opacity=.15"><div class="hero-overlay"><div class="section-kicker" style="color:#f1eee4">FIELD NOTES / 01</div><h1>${escapeHTML(homeSettings.title)}</h1><p>${escapeHTML(homeSettings.subtitle)}</p></div></section>
+    <div class="hero-edit-row"><span>PORTADA PERSONALIZABLE</span><button class="secondary" id="editHome">Editar portada</button></div>
     <section class="readiness"><div class="readiness-row"><span><small>MOCHILA</small><br><strong>${p}%</strong></span><small>${gear.filter(g=>g.prepared).length} / ${gear.length} preparados</small></div><div class="progress"><span style="width:${p}%"></span></div></section>
-    <section class="home-grid">
-      ${[
-        ["gear","MI MOCHILA","Inventario personal","02"],
-        ["guides","GUÍAS DE CAMPO","Consulta editorial","03"],
-        ["prepare","PREPARAR MI VIVAC","Lista orientativa","04"],
-        ["diary","DIARIO DE AVENTURAS","Notas de salida","05"]
-      ].map(x=>`<button class="home-card" data-view="${x[0]}"><b>SECCIÓN ${x[3]}</b><strong>${x[1]}</strong><i>${x[2]} →</i></button>`).join("")}
-    </section>
+    <section class="home-grid">${[["gear","MI MOCHILA","Inventario personal","02"],["guides","GUÍAS DE CAMPO","Técnicas y consulta práctica","03"],["map","MAPA","Cartografía y ubicaciones","04"],["diary","DIARIO DE AVENTURAS","Notas de salida","05"]].map(x=>`<button class="home-card" data-view="${x[0]}"><b>SECCIÓN ${x[3]}</b><strong>${x[1]}</strong><i>${x[2]} →</i></button>`).join("")}</section>
     <p class="data-note">Tus datos se guardan en este dispositivo mediante almacenamiento local. Borrar los datos del navegador puede provocar su pérdida.</p>`;
+    document.querySelector("#editHome").onclick=openHomeSettings;
+  }
+  function bindHomeSettings(){
+    document.querySelector("#homeForm").addEventListener("submit",async e=>{
+      e.preventDefault();const f=new FormData(e.currentTarget),file=f.get("imageFile");
+      homeSettings.title=String(f.get("title")||"").trim()||"Prepara tu próxima salida";
+      homeSettings.subtitle=String(f.get("subtitle")||"").trim();
+      if(file&&file.size)homeSettings.image=await resizeImage(file);
+      await put("settings",homeSettings);document.querySelector("#homeDialog").close();renderHome();
+    });
+  }
+  function openHomeSettings(){
+    const f=document.querySelector("#homeForm");f.elements.title.value=homeSettings.title;f.elements.subtitle.value=homeSettings.subtitle;f.elements.imageFile.value="";
+    document.querySelector("#homeDialog").showModal();
+  }
+  function resizeImage(file){
+    return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1400/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.82));};img.onerror=reject;img.src=reader.result;};reader.onerror=reject;reader.readAsDataURL(file);});
   }
 
   function renderGear(){
@@ -170,45 +184,14 @@
   }
   function renderGuideDetail(){
     const g=guides[currentGuide];
-    app.innerHTML=`<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>${g.ref}</span></div><section class="guide-detail"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><article><div class="section-kicker">${g.ref}</div><h1>${g.title}</h1><p>${g.summary}</p>${g.sections.map(s=>`<h3>${s[0]}</h3><p>${s[1]}</p><div class="warning">${s[2]}</div>`).join("")}<p class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional.</p></article></section>`;
+    app.innerHTML=`<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>${g.ref}</span></div><section class="guide-detail"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><article><div class="section-kicker">${g.ref}</div><h1>${g.title}</h1><p>${g.summary}</p>${g.sections.map(s=>`<section class="guide-topic"><h3>${s[0]}</h3><p>${s[1]}</p>${s[3]?`<div class="step-guide"><h4>Procedimiento paso a paso</h4><ol>${s[3].map(step=>`<li>${step}</li>`).join("")}</ol><div class="rope-sequence" aria-label="Esquemas visuales orientativos">${s[3].map((step,n)=>`<div class="rope-step"><svg viewBox="0 0 120 62" role="img" aria-label="Esquema orientativo del paso ${n+1}"><path d="M8 32 C25 6 46 6 60 32 S95 58 112 32" fill="none" stroke="#53664A" stroke-width="5" stroke-linecap="round"/><path d="M8 32 L112 32" fill="none" stroke="#A18E6B" stroke-width="2" stroke-dasharray="4 4"/><circle cx="60" cy="32" r="9" fill="#E5E0D0" stroke="#29382C" stroke-width="2"/><text x="60" y="36" text-anchor="middle" font-size="10" fill="#30362D">${n+1}</text></svg><small>PASO ${String(n+1).padStart(2,"0")}</small></div>`).join("")}</div><p class="diagram-note">Esquema didáctico simplificado: sigue la secuencia escrita y practica con una cuerda sin carga.</p></div>`: ""}<div class="warning">${s[2]}</div></section>`).join("")}<p class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional. Para nudos de carga, escalada o rescate, recibe instrucción presencial cualificada.</p></article></section>`;
     document.querySelector("#guideBack").onclick=()=>{currentGuide=null;renderGuides();};
   }
 
-  function renderPrepare(){
-    app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 04</div><h1>Preparar mi vivac</h1></div></div>
-      <form class="trip-form" id="prepareForm"><div class="form-grid">
-      <label>Nombre de salida<input name="name" placeholder="Ej. Noche en la sierra" required></label>
-      <label>Número de participantes<input name="people" type="number" min="1" value="1" required></label>
-      <label>Duración<select name="duration"><option value="day">Excursión de un día</option><option value="night" selected>Una noche</option><option value="days">Varios días</option></select></label>
-      <label>Estación<select name="season"><option>Primavera</option><option>Verano</option><option>Otoño</option><option>Invierno</option></select></label>
-      <label>Tipo de terreno<select name="terrain"><option>Sendero</option><option>Montaña media</option><option>Alta montaña</option><option>Bosque</option><option>Costa</option></select></label>
-      <label>Pernocta<select name="overnight"><option>Tienda</option><option>Bivac</option><option>Refugio gestionado</option></select></label>
-      <label>Condiciones<select name="weather"><option>Seco y templado</option><option>Calor</option><option>Frío</option><option>Lluvia</option><option>Viento</option><option>Nieve</option></select></label>
-      </div><button class="primary full" type="submit">Generar lista orientativa</button></form><div id="tripResult"></div>`;
-    document.querySelector("#prepareForm").onsubmit=e=>{e.preventDefault();generatePrep(new FormData(e.target));};
-  }
-
-  function generatePrep(f){
-    const duration=f.get("duration"), weather=f.get("weather"), season=f.get("season"), people=Number(f.get("people"));
-    const base=[
-      ["Refugio",f.get("overnight"),"Comprobar permiso y normativa antes de pernoctar"],
-      ["Descanso","Saco, esterilla y ropa de dormir","Ajustar aislamiento al pronóstico"],
-      ["Ropa","Capas interior, aislamiento y protección exterior","Incluir ropa seca adicional"],
-      ["Alimentación","Comidas y snacks según duración","Ajustar a esfuerzo y necesidades personales"],
-      ["Agua","Envases y reserva planificada","Estimación orientativa: 1–2 L por persona para uso básico diurno"],
-      ["Cocina","Utensilios y método de comida","Solo usar fuego o hornillo donde esté permitido"],
-      ["Orientación","Mapa, brújula y ruta descargada","Llevar alternativa y hora de abandono"],
-      ["Seguridad","Botiquín, frontal y aviso de ruta","Confirmar cobertura y punto de ayuda"],
-      ["Higiene","Productos compactos y bolsa de residuos","Sacar todos los residuos"]
-    ];
-    if(duration==="night")base.splice(2,0,["Descanso","Cambios húmedo/seco","Prever ropa seca para la noche"]);
-    if(duration==="days")base.push(["Alimentación","Reposición planificada","No asumir disponibilidad de suministros"]);
-    if(weather==="Frío"||weather==="Nieve"||season==="Invierno")base.push(["Ropa","Protección térmica y recambio seco","Valoración profesional si las condiciones superan tu experiencia"]);
-    if(weather==="Calor")base.push(["Agua","Reserva adicional y protección solar","Distribuir pausas según esfuerzo y calor real"]);
-    prepItems=base.map((b,i)=>({id:cryptoId(),category:b[0],name:b[1],tip:b[2],prepared:false}));
-    document.querySelector("#tripResult").innerHTML=`<div class="trip-result"><div class="estimate"><strong>Estimación, no garantía de seguridad.</strong> Agua y comida dependen de la persona, clima, esfuerzo y disponibilidad. Aumenta o reduce el plan solo después de comprobar fuentes fiables y tu preparación.</div><div class="prep-list">${prepItems.map((x,i)=>`<div class="prep-item"><input type="checkbox" data-prep="${i}"><div><strong>${x.category}</strong><br><small>${x.name}</small></div><button data-addprep="${i}">Añadir</button></div><div class="estimate" style="margin:0;border-width:0 0 1px 1px">${x.tip}</div>`).join("")}</div></div>`;
-    document.querySelectorAll("[data-prep]").forEach(c=>c.onchange=()=>{prepItems[Number(c.dataset.prep)].prepared=c.checked;});
-    document.querySelectorAll("[data-addprep]").forEach(b=>b.onclick=async()=>{const x=prepItems[Number(b.dataset.addprep)];await put("gear",{id:cryptoId(),name:x.name,category:x.category,quantity:1,weight:0,prepared:x.prepared,notes:`Preparado desde el vivac: ${document.querySelector('[name=name]').value}`});gear=await getAll("gear");b.textContent="Añadido";b.disabled=true;});
+  function renderMap(){
+    app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 04</div><h1>Mapa</h1></div></div><section class="map-tools"><p>Busca un lugar o introduce coordenadas para situarlo en el mapa. Comprueba siempre el trazado, los accesos y las restricciones sobre el terreno.</p><form id="mapSearch" class="map-search"><label>Buscar lugar<input name="place" placeholder="Ej. Sierra de Grazalema" required></label><button class="primary" type="submit">Buscar en el mapa</button></form><div class="form-row"><label>Latitud<input id="mapLat" type="number" step="any" min="-90" max="90" placeholder="37.0000"></label><label>Longitud<input id="mapLon" type="number" step="any" min="-180" max="180" placeholder="-5.0000"></label></div><button class="secondary full" id="showCoords">Situar coordenadas</button></section><div class="map-frame"><iframe id="mapFrame" title="Mapa de OpenStreetMap" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-10%2C35%2C5%2C44.5&layer=mapnik"></iframe></div><p class="map-credit">Cartografía © OpenStreetMap contributors. Requiere conexión a internet; no es navegación GPS ni sustituye un mapa descargado.</p><div class="map-links"><a href="https://www.openstreetmap.org" target="_blank" rel="noopener">Abrir OpenStreetMap</a><a href="https://www.ign.es/web/ign/portal" target="_blank" rel="noopener">Instituto Geográfico Nacional</a></div><div class="warning">Antes de salir, descarga cartografía oficial para uso sin cobertura, lleva batería suficiente y confirma permisos, meteorología y posibles cierres. No dependas del móvil como único medio de orientación.</div>`;
+    document.querySelector("#mapSearch").onsubmit=e=>{e.preventDefault();const q=e.currentTarget.elements.place.value.trim();window.open("https://www.openstreetmap.org/search?query="+encodeURIComponent(q),"_blank","noopener");};
+    document.querySelector("#showCoords").onclick=()=>{const lat=Number(document.querySelector("#mapLat").value),lon=Number(document.querySelector("#mapLon").value);if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat>90||lon < -180||lon>180){alert("Introduce una latitud entre -90 y 90 y una longitud entre -180 y 180.");return;}const d=.08,bbox=[lon-d,lat-d,lon+d,lat+d].join("%2C");document.querySelector("#mapFrame").src="https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+lat+"%2C"+lon;};
   }
 
   function renderDiary(){
@@ -233,6 +216,7 @@
   }
   function formatDate(s){ if(!s)return "Fecha no indicada"; const d=new Date(s+"T12:00:00"); return d.toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric"}); }
   function escapeHTML(s){ const div=document.createElement("div"); div.textContent=s||""; return div.innerHTML; }
+  function escapeAttr(s){ return escapeHTML(s).replace(/"/g,"&quot;"); }
 
   document.querySelectorAll("[data-close-dialog]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
   init().catch(err=>{app.innerHTML=`<h1>No se pudo abrir el cuaderno</h1><p>${escapeHTML(err.message)}</p>`;});
