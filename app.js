@@ -11,6 +11,8 @@
   let entries = [];
   let currentView = "home";
   let gearFilter = "Todos";
+  let gearSearch = "";
+  let diarySearch = "";
   let currentGuide = null;
   let prepItems = [];
   let homeSettings = {id:"home",title:"Prepara tu próxima salida",subtitle:"Cuaderno de campo y equipo personal",image:"./assets/field-cover.svg"};
@@ -119,7 +121,9 @@
       if(e.target.matches("[data-close-dialog]")) e.target.closest("dialog").close();
     });
     document.querySelectorAll(".bottom-nav button").forEach(b=>b.addEventListener("click",()=>renderView(b.dataset.view)));
-    document.querySelector("#emergencyBtn").addEventListener("click",()=>{ alert("Emergencias España: 112\nEn caso de riesgo, activa la ubicación solo si te pide el servicio de emergencias."); });
+    document.querySelector("#emergencyBtn").addEventListener("click",()=>{ alert("Emergencias España: 112\\nEn caso de riesgo, activa la ubicación solo si te pide el servicio de emergencias."); });
+    document.querySelector("#buildPlan").addEventListener("click",buildPlan);
+    document.querySelector("#plannerForm").addEventListener("change",e=>{if(e.target.name)buildPlan();});
 
     document.querySelector("#itemForm").addEventListener("submit",async e=>{
       e.preventedDefault?.();
@@ -134,12 +138,16 @@
       const old=entries.find(x=>x.id===id);
       const photoFiles=[...f.getAll("photos")].filter(x=>x&&x.size);
       const photos=[];
-      for(const file of photoFiles) photos.push(await blobToDataURL(file));
-      const entry={id:id||cryptoId(),title:f.get("title").trim(),date:f.get("date"),place:f.get("place").trim(),description:f.get("description").trim(),observations:f.get("observations").trim(),duration:f.get("duration").trim(),gear:f.get("gear").trim(),photos:old?(photoFiles.length?[...old.photos,...photos]:old.photos):photos,updatedAt:Date.now()};
+      for(const file of photoFiles) photos.push(await compressPhoto(file));
+      const entry={id:id||cryptoId(),title:f.get("title").trim(),date:f.get("date"),place:f.get("place").trim(),description:f.get("description").trim(),observations:f.get("observations").trim(),duration:f.get("duration").trim(),distance:Number(f.get("distance"))||0,ascent:Number(f.get("ascent"))||0,gear:f.get("gear").trim(),photos:old?(photoFiles.length?[...(old.photos||[]),...photos]:(old.photos||[])):photos,updatedAt:Date.now()};
       await put("diary",entry); entries=await getAll("diary"); tripDialog.close(); renderView("diary");
     });
   }
   function blobToDataURL(blob){ return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(blob); }); }
+  async function compressPhoto(file){
+    const data=await blobToDataURL(file);
+    return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1800/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d",{alpha:false}).drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.78));};img.onerror=reject;img.src=data;});
+  }
 
   function renderView(view){
     currentView=view;
@@ -168,6 +176,7 @@
       <div class="home-progress-track"><span style="width:${p}%"></span></div>
       <div class="home-mini-stats"><div><span>PESO INVENTARIO</span><strong>${formatWeight(totalWeight)}</strong></div><div><span>ARTÍCULOS</span><strong>${gear.length}</strong></div><div><span>PREPARADOS</span><strong>${prepared}</strong></div></div>
     </section>
+    <section class="home-plan-callout"><div><span class="home-eyebrow dark">ANTES DE SALIR</span><h2>Prepara tu próxima ruta</h2><p>Genera una checklist orientativa según la actividad, duración y época del año.</p></div><button class="primary" id="openPlanner">Preparar salida ↗</button></section>
     <section class="home-shortcuts"><div class="home-section-heading"><div><span class="home-eyebrow dark">ACCESO RÁPIDO</span><h2>Explora tu kit</h2></div><span class="home-index">01 — 04</span></div>
       <div class="home-feature-grid">
         <button class="home-feature home-feature-inventory" data-view="gear"><span class="home-feature-index">01 / EQUIPO</span><span class="home-feature-icon">↗</span><strong>Inventario</strong><small>Controla tu material y su peso</small></button>
@@ -177,8 +186,12 @@
       </div>
     </section>
     <section class="home-last-trip"><div><span class="home-eyebrow dark">BITÁCORA</span><h2>${latest?"Tu última aventura":"Empieza tu diario"}</h2><p>${latest?escapeHTML(latest.title)+" · "+formatDate(latest.date):"Registra lugares, fotografías y detalles de tus rutas."}</p></div><button class="secondary" data-view="diary">${latest?"Ver diario":"Crear entrada"} ↗</button></section>
-    <p class="data-note">Tus datos se guardan en este dispositivo. Borrar los datos del navegador puede provocar su pérdida.</p>`;
+    <section class="backup-panel"><div><span class="home-eyebrow dark">TUS DATOS</span><h2>Cuaderno personal</h2><p>Guarda una copia de inventario, diario, portada y puntos del mapa para trasladarla o recuperarla.</p></div><div class="backup-actions"><button class="secondary" id="exportBackup">Exportar copia</button><label class="secondary backup-import">Importar copia<input id="importBackup" type="file" accept="application/json,.json"></label></div></section>
+    <p class="data-note">Los datos se guardan en este dispositivo. Exporta una copia periódicamente: borrar los datos del navegador puede provocar su pérdida. Las fotografías pueden hacer que el archivo de copia sea grande.</p>`;
     document.querySelector("#editHome").onclick=openHomeSettings;
+    document.querySelector("#openPlanner").onclick=()=>{document.querySelector("#plannerDialog").showModal();buildPlan();};
+    document.querySelector("#exportBackup").onclick=exportBackup;
+    document.querySelector("#importBackup").onchange=importBackup;
   }
   function bindHomeSettings(){
     document.querySelector("#homeForm").addEventListener("submit",async e=>{
@@ -202,9 +215,11 @@
     const prepared=gear.filter(g=>g.prepared).reduce((n,g)=>n+g.weight*g.quantity,0);
     app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 02</div><h1>Inventario</h1></div><button class="primary" id="addGear">+ Añadir</button></div>
       <div class="stats"><div class="stat"><span>Peso total</span><strong>${formatWeight(total)}</strong></div><div class="stat"><span>Preparado</span><strong>${formatWeight(prepared)}</strong></div><div class="stat"><span>Preparación</span><strong>${pct()}%</strong></div></div>
+      <label class="search-field">Buscar material<input id="gearSearch" type="search" value="${escapeAttr(gearSearch)}" placeholder="Nombre, categoría o notas"></label>
       <div class="filters">${["Todos",...CATEGORIES].map(c=>`<button class="${gearFilter===c?"active":""}" data-filter="${c}">${c}</button>`).join("")}</div>
-      <div class="gear-list">${gear.filter(g=>gearFilter==="Todos"||g.category===gearFilter).map(g=>`<div class="gear-row"><input type="checkbox" data-prepare="${g.id}" ${g.prepared?"checked":""}><div><h3>${escapeHTML(g.name)}</h3><p>${g.category} · ×${g.quantity} · ${formatWeight(g.weight*g.quantity)}</p></div><div class="gear-actions"><button data-edit="${g.id}" aria-label="Editar">Edit</button><button data-delete="${g.id}" aria-label="Eliminar">Del</button></div></div>`).join("")||'<p>No hay objetos en esta categoría.</p>'}</div>`;
+      <div class="gear-list">${gear.filter(g=>(gearFilter==="Todos"||g.category===gearFilter)&&(!gearSearch||[g.name,g.category,g.notes].join(" ").toLowerCase().includes(gearSearch.toLowerCase()))).map(g=>`<div class="gear-row"><input type="checkbox" data-prepare="${g.id}" ${g.prepared?"checked":""}><div><h3>${escapeHTML(g.name)}</h3><p>${g.category} · ×${g.quantity} · ${formatWeight(g.weight*g.quantity)}${g.notes?" · "+escapeHTML(g.notes):""}</p></div><div class="gear-actions"><button data-edit="${g.id}" aria-label="Editar">Editar</button><button data-delete="${g.id}" aria-label="Eliminar">×</button></div></div>`).join("")||'<p>No hay objetos que coincidan.</p>'}</div>`;
     document.querySelector("#addGear").onclick=()=>openItem();
+    document.querySelector("#gearSearch").oninput=e=>{const pos=e.target.selectionStart;gearSearch=e.target.value;renderGear();const field=document.querySelector("#gearSearch");field.focus();field.setSelectionRange(pos,pos);};
     app.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{gearFilter=b.dataset.filter;renderGear();});
     app.querySelectorAll("[data-prepare]").forEach(c=>c.onchange=async()=>{const g=gear.find(x=>x.id===c.dataset.prepare);g.prepared=c.checked;await put("gear",g);renderGear();});
     app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openItem(gear.find(g=>g.id===b.dataset.edit)));
@@ -246,6 +261,43 @@
     document.querySelector("#guideBack").onclick=()=>{currentGuide=null;renderGuides();};
   }
 
+  function haversine(a,b){const rad=Math.PI/180,dLat=(b.lat-a.lat)*rad,dLon=(b.lon-a.lon)*rad,x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+  function buildPlan(){
+    const form=document.querySelector("#plannerForm");if(!form)return;
+    const activity=form.elements.activity.value,days=Number(form.elements.days.value)||1,season=form.elements.season.value,people=Math.max(1,Number(form.elements.people.value)||1);
+    const base=[["Mochila","Mochila adecuada"],["Orientación","Mapa topográfico de la zona"],["Orientación","Brújula"],["Agua","Agua suficiente y recipientes"],["Alimentación","Comida y tentempiés"],["Iluminación","Frontal y pilas cargadas"],["Primeros auxilios","Botiquín personal"],["Seguridad","Teléfono cargado y batería auxiliar"],["Ropa","Capa impermeable o cortaviento"]];
+    if(activity!=="senderismo")base.push(["Refugio","Tienda o refugio permitido"],["Descanso","Saco de dormir adecuado al mínimo previsto"],["Descanso","Esterilla aislante"],["Cocina","Sistema de cocina permitido"]);
+    if(days>1)base.push(["Alimentación","Raciones para cada día y margen"],["Higiene","Bolsa para retirar residuos"],["Ropa","Ropa seca de recambio"]);
+    if(days>=3)base.push(["Seguridad","Plan de emergencia y contacto externo"],["Otros","Reparación básica de equipo"]);
+    if(season==="frio")base.push(["Ropa","Guantes, gorro y capa térmica"],["Descanso","Aislamiento adecuado para frío"]);
+    if(season==="calor")base.push(["Agua","Reserva extra y protección solar"],["Ropa","Gorra y protección solar"]);
+    if(season==="lluvia")base.push(["Ropa","Protección impermeable para mochila y ropa"],["Refugio","Comprobar impermeabilidad y drenaje"]);
+    const unique=[...new Map(base.map(x=>[x[1],x])).values()];
+    const matching=unique.map(x=>{const found=gear.find(g=>g.name.toLowerCase()===x[1].toLowerCase());return {...x,found:found?.name||"",checked:!!found?.prepared};});
+    const container=document.querySelector("#plannerResults");
+    container.innerHTML='<div class="planner-summary"><strong>'+unique.length+' comprobaciones recomendadas</strong><span>'+days+' día(s) · '+people+' participante(s)</span><p>Lista orientativa: ajusta cantidades, agua y abrigo al recorrido, al pronóstico oficial y a las necesidades del grupo.</p></div><div class="planner-checklist">'+matching.map((x,i)=>'<label class="planner-check"><input type="checkbox" data-plan="'+i+'" '+(x.checked?'checked':'')+'><span><b>'+escapeHTML(x[1])+'</b><small>'+x[0]+(x.found?' · En inventario: '+escapeHTML(x.found):' · Revisar / añadir')+'</small></span></label>').join("")+'</div><button class="primary full" type="button" id="applyPlan">Añadir selección al inventario</button><p class="form-hint">La lista no sustituye una planificación de ruta, revisión meteorológica ni comprobación de normativa.</p>';
+    container.querySelector("#applyPlan").onclick=async()=>{
+      const selected=[...container.querySelectorAll("[data-plan]:checked")].map(el=>matching[Number(el.dataset.plan)]);
+      for(const item of selected){const existing=gear.find(g=>g.name.toLowerCase()===item[1].toLowerCase());if(existing){existing.prepared=true;await put("gear",existing);}else{await put("gear",{id:cryptoId(),name:item[1],category:item[0],quantity:1,weight:0,prepared:true,notes:"Añadido desde la planificación. Completa el peso real."});}}
+      gear=await getAll("gear");document.querySelector("#plannerDialog").close();renderView("gear");
+    };
+  }
+  async function exportBackup(){
+    const payload={app:"VIVAC KIT",version:1,exportedAt:new Date().toISOString(),gear,entries,settings:await getAll("settings"),map:localStorage.getItem("vivac-kit-map")};
+    const blob=new Blob([JSON.stringify(payload)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="vivac-kit-copia-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);
+  }
+  async function importBackup(event){
+    const file=event.target.files?.[0];if(!file)return;
+    try{const data=JSON.parse(await file.text());if(data.app!=="VIVAC KIT"||!Array.isArray(data.gear)||!Array.isArray(data.entries))throw new Error("El archivo no parece una copia válida de VIVAC KIT.");
+      if(!confirm("Importar esta copia sustituirá el inventario, el diario, la portada y los puntos del mapa actuales. ¿Continuar?")){event.target.value="";return;}
+      for(const name of ["gear","diary","settings"]){const tx=db.transaction(name,"readwrite");tx.objectStore(name).clear();await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+      for(const item of data.gear)await put("gear",item);
+      for(const entry of data.entries)await put("diary",entry);
+      for(const setting of (data.settings||[]))await put("settings",setting);
+      if(data.map)localStorage.setItem("vivac-kit-map",data.map);else localStorage.removeItem("vivac-kit-map");
+      gear=await getAll("gear");entries=await getAll("diary");const settings=await getAll("settings");if(settings.length)homeSettings={...homeSettings,...settings[0]};renderView("home");alert("Copia restaurada correctamente.");
+    }catch(error){alert("No se pudo importar la copia: "+error.message);}finally{event.target.value="";}
+  }
   function renderMap(){
     let saved={name:"",route:[],waypoints:[]};
     try{saved=JSON.parse(localStorage.getItem("vivac-kit-map")||"null")||saved;}catch(e){}
@@ -259,6 +311,9 @@
     const px=lon=>30+(lon-minLon+spanLon*.1)/(spanLon*1.2)*540;
     const py=lat=>330-(lat-minLat+spanLat*.1)/(spanLat*1.2)*290;
     const routeD=route.map((p,i)=>(i?"L":"M")+px(p.lon).toFixed(1)+" "+py(p.lat).toFixed(1)).join(" ");
+    const routeKm=route.slice(1).reduce((sum,p,i)=>sum+haversine(route[i],p),0);
+    const ascent=route.slice(1).reduce((sum,p,i)=>sum+(Number.isFinite(p.ele)&&Number.isFinite(route[i].ele)?Math.max(0,p.ele-route[i].ele):0),0);
+    const descent=route.slice(1).reduce((sum,p,i)=>sum+(Number.isFinite(p.ele)&&Number.isFinite(route[i].ele)?Math.max(0,route[i].ele-p.ele):0),0);
     app.innerHTML="<div class=\"page-heading\"><div><div class=\"section-kicker\">FIELD NOTES / 04</div><h1>Mapa sin conexión</h1></div></div>"+
       "<section class=\"map-tools\"><p>Importa un archivo GPX guardado en tu móvil. La ruta y sus puntos se conservarán en este dispositivo y podrás verlos sin cobertura.</p>"+
       "<label>Importar ruta GPX<input id=\"gpxFile\" type=\"file\" accept=\".gpx,application/gpx+xml,text/xml\"></label>"+
@@ -268,13 +323,14 @@
       "<svg class=\"offline-map-svg\" viewBox=\"0 0 600 360\" role=\"img\" aria-label=\"Trazado GPX almacenado localmente\"><defs><pattern id=\"offlineGrid\" width=\"30\" height=\"30\" patternUnits=\"userSpaceOnUse\"><path d=\"M30 0H0V30\" fill=\"none\" stroke=\"#c9c4b5\" stroke-width=\".8\"/></pattern></defs><rect width=\"600\" height=\"360\" fill=\"#e9e7dc\"/><rect width=\"600\" height=\"360\" fill=\"url(#offlineGrid)\"/>"+
       (routeD?"<path d=\""+routeD+"\" fill=\"none\" stroke=\"#52684a\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>":"<text x=\"300\" y=\"165\" text-anchor=\"middle\" fill=\"#697365\" font-size=\"15\">Importa un GPX para ver tu ruta</text>")+
       waypoints.map(p=>"<g><circle cx=\""+px(p.lon)+"\" cy=\""+py(p.lat)+"\" r=\"8\" fill=\"#a45b3e\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\""+(px(p.lon)+11)+"\" y=\""+(py(p.lat)-10)+"\" fill=\"#29382c\" font-size=\"11\">"+escapeHTML(p.name||"Punto")+"</text></g>").join("")+"</svg>"+
+      "<div class=\"map-route-stats\"><div><span>DISTANCIA</span><strong>"+routeKm.toFixed(2)+" km</strong></div><div><span>DESNIVEL +</span><strong>"+Math.round(ascent)+" m</strong></div><div><span>DESNIVEL −</span><strong>"+Math.round(descent)+" m</strong></div></div>"+
       "<p class=\"map-credit\">"+(saved.name?"Ruta: "+escapeHTML(saved.name):"No hay ruta cargada")+" · "+waypoints.length+" puntos guardados</p></div>"+
       "<button class=\"secondary full\" id=\"clearOfflineMap\">Borrar datos del mapa</button>"+
       "<div class=\"warning\">Este visor dibuja tracks y waypoints GPX sobre una cuadrícula, no cartografía topográfica. No muestra caminos, curvas de nivel ni obstáculos. Lleva un mapa topográfico offline fiable y brújula; no dependas solo del teléfono.</div>";
     document.querySelector("#gpxFile").onchange=async e=>{
       const file=e.target.files[0];if(!file)return;
       try{const xml=new DOMParser().parseFromString(await file.text(),"application/xml");if(xml.querySelector("parsererror"))throw new Error("Archivo GPX no válido");
-        const nodes=Array.from(xml.querySelectorAll("trkpt,rtept"));const pts=nodes.map(n=>({lat:Number(n.getAttribute("lat")),lon:Number(n.getAttribute("lon"))})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
+        const nodes=Array.from(xml.querySelectorAll("trkpt,rtept"));const pts=nodes.map(n=>({lat:Number(n.getAttribute("lat")),lon:Number(n.getAttribute("lon")),ele:Number(n.querySelector("ele")?.textContent)})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
         const wps=Array.from(xml.querySelectorAll("wpt")).map(n=>({lat:Number(n.getAttribute("lat")),lon:Number(n.getAttribute("lon")),name:n.querySelector("name")?.textContent||"Punto"})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
         if(!pts.length&&!wps.length)throw new Error("No se encontraron puntos GPX");
         localStorage.setItem("vivac-kit-map",JSON.stringify({name:file.name,route:pts,waypoints:wps}));renderMap();
@@ -286,19 +342,23 @@
   }
   function renderDiary(){
     entries.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    const totalKm=entries.reduce((n,e)=>n+(Number(e.distance)||0),0),totalAscent=entries.reduce((n,e)=>n+(Number(e.ascent)||0),0);
     app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 05</div><h1>Diario de aventuras</h1></div><button class="primary" id="addTrip">+ Nueva</button></div>
-      <div class="diary-list">${entries.map(e=>`<button class="diary-card" data-entry="${e.id}">${e.photos?.[0]?`<img src="${e.photos[0]}" alt="">`:`<div class="diary-placeholder">${(e.place||e.title||"VK").slice(0,2).toUpperCase()}</div>`}<div><span>${formatDate(e.date)} · ${escapeHTML(e.duration||"Sin duración")}</span><h2>${escapeHTML(e.title)}</h2><p>${escapeHTML(e.description||e.observations||"Sin descripción")}</p></div></button>`).join("")||'<p>Aún no hay aventuras registradas.</p>'}</div>`;
+      <div class="stats"><div class="stat"><span>Salidas</span><strong>${entries.length}</strong></div><div class="stat"><span>Distancia</span><strong>${totalKm.toFixed(1)} km</strong></div><div class="stat"><span>Desnivel +</span><strong>${Math.round(totalAscent)} m</strong></div></div>
+      <label class="search-field">Buscar aventuras<input id="diarySearch" type="search" value="${escapeAttr(diarySearch)}" placeholder="Título, lugar o descripción"></label>
+      <div class="diary-list">${entries.filter(e=>!diarySearch||[e.title,e.place,e.description].join(" ").toLowerCase().includes(diarySearch.toLowerCase())).map(e=>`<button class="diary-card" data-entry="${e.id}">${e.photos?.[0]?`<img src="${e.photos[0]}" alt="">`:`<div class="diary-placeholder">${(e.place||e.title||"VK").slice(0,2).toUpperCase()}</div>`}<div><span>${formatDate(e.date)} · ${escapeHTML(e.duration||"Sin duración")}</span><h2>${escapeHTML(e.title)}</h2><p>${escapeHTML(e.description||e.observations||"Sin descripción")}</p></div></button>`).join("")||'<p>Aún no hay aventuras registradas.</p>'}</div>`;
     document.querySelector("#addTrip").onclick=()=>openTrip();
+    document.querySelector("#diarySearch").oninput=e=>{const pos=e.target.selectionStart;diarySearch=e.target.value;renderDiary();const field=document.querySelector("#diarySearch");field.focus();field.setSelectionRange(pos,pos);};
     app.querySelectorAll("[data-entry]").forEach(b=>b.onclick=()=>openEntryDetail(entries.find(e=>e.id===b.dataset.entry)));
   }
 
   function openTrip(entry){
-    const f=document.querySelector("#tripForm"); f.reset(); f.elements.id.value=entry?.id||""; f.elements.title.value=entry?.title||""; f.elements.date.value=entry?.date||new Date().toISOString().slice(0,10); f.elements.place.value=entry?.place||""; f.elements.duration.value=entry?.duration||""; f.elements.description.value=entry?.description||""; f.elements.observations.value=entry?.observations||""; f.elements.gear.value=entry?.gear||"";
+    const f=document.querySelector("#tripForm"); f.reset(); f.elements.id.value=entry?.id||""; f.elements.title.value=entry?.title||""; f.elements.date.value=entry?.date||new Date().toISOString().slice(0,10); f.elements.place.value=entry?.place||""; f.elements.duration.value=entry?.duration||""; f.elements.distance.value=entry?.distance||""; f.elements.ascent.value=entry?.ascent||""; f.elements.description.value=entry?.description||""; f.elements.observations.value=entry?.observations||""; f.elements.gear.value=entry?.gear||"";
     document.querySelector("#tripDialogTitle").textContent=entry?"Editar aventura":"Nueva aventura"; tripDialog.showModal();
   }
   function openEntryDetail(e){
     detailDialog.innerHTML="";
-    detailDialog.innerHTML=`<div class="dialog-header" style="margin:0;padding:10px 16px"><h2>${escapeHTML(e.title)}</h2><button type="button" class="icon-btn" data-close-detail>×</button></div><article style="padding:16px"><small>${formatDate(e.date)} · ${escapeHTML(e.place||"Lugar no indicado")}</small><h3>Descripción</h3><p>${escapeHTML(e.description||"Sin descripción")}</p><h3>Observaciones</h3><p>${escapeHTML(e.observations||"Sin observaciones")}</p><h3>Duración y material</h3><p>${escapeHTML(e.duration||"Sin duración")}<br>${escapeHTML(e.gear||"Sin material indicado")}</p>${e.photos?.length?`<div class="detail-photo-grid">${e.photos.map(p=>`<img src="${p}" alt="Fotografía de la aventura">`).join("")}</div>`:""}<div style="display:flex;gap:8px"><button class="secondary" id="editEntry">Editar</button><button class="primary" id="deleteEntry">Eliminar</button></div></article>`;
+    detailDialog.innerHTML=`<div class="dialog-header" style="margin:0;padding:10px 16px"><h2>${escapeHTML(e.title)}</h2><button type="button" class="icon-btn" data-close-detail>×</button></div><article style="padding:16px"><small>${formatDate(e.date)} · ${escapeHTML(e.place||"Lugar no indicado")}</small><h3>Descripción</h3><p>${escapeHTML(e.description||"Sin descripción")}</p><h3>Observaciones</h3><p>${escapeHTML(e.observations||"Sin observaciones")}</p><h3>Duración y material</h3><p>${escapeHTML(e.duration||"Sin duración")} · ${Number(e.distance)||0} km · +${Number(e.ascent)||0} m<br>${escapeHTML(e.gear||"Sin material indicado")}</p>${e.photos?.length?`<div class="detail-photo-grid">${e.photos.map(p=>`<img src="${p}" alt="Fotografía de la aventura">`).join("")}</div>`:""}<div style="display:flex;gap:8px"><button class="secondary" id="editEntry">Editar</button><button class="primary" id="deleteEntry">Eliminar</button></div></article>`;
     detailDialog.showModal();
     detailDialog.querySelector("[data-close-detail]").onclick=()=>detailDialog.close();
     detailDialog.querySelector("#editEntry").onclick=()=>{detailDialog.close();openTrip(e);};
