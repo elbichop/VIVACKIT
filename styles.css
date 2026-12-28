@@ -965,3 +965,62 @@ form label{color:#c5d0c3!important;font:600 10px var(--sans)!important}
 .gear-screen .gear-actions button{min-width:34px;height:31px;padding:0 8px;border:1px solid #414741!important;border-radius:6px!important;background:#171b18!important;color:#cdd1c9!important;font-size:10px}
 .gear-screen .gear-actions button:last-child{width:31px;padding:0;font-size:17px}
 @media(max-width:390px){.gear-screen .screen-masthead{min-height:170px;padding:12px 15px 15px}.gear-screen .page-heading .primary{min-width:54px;height:54px;padding:6px!important;font-size:9px!important}.gear-screen .screen-metrics{padding:12px}.gear-screen .stat strong{font-size:13px!important}.gear-screen .gear-row{grid-template-columns:22px minmax(0,1fr) auto;gap:7px}.gear-screen .gear-actions{gap:3px}.gear-screen .gear-actions button{padding-inline:6px}}
+
+/* ACABADO GLOBAL MATE — sin halos ni dominantes verdes */
+:root{--accent:#aab78e;--accent-soft:#aab78e}
+.app-shell,.app-shell main,#app,.screen-shell,.screen-shell section,.screen-shell article{
+  box-shadow:none!important;
+}
+.app-shell:before,.app-shell:after,#app:before,#app:after{box-shadow:none!important}
+.screen-shell .screen-metrics,.screen-shell .screen-workspace,
+.screen-shell .panel,.screen-shell .card,.screen-shell .guide-card,
+.screen-shell .diary-card,.screen-shell .map-panel{
+  box-shadow:none!important;
+  background-color:#151816!important;
+}
+button,.button,.primary,.secondary,.chip,.filter-chip{
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+button:focus-visible,.button:focus-visible{outline-color:#929b87!important;box-shadow:none!important}
+.gear-screen .page-heading .primary{
+  min-width:0!important;width:auto!important;height:38px!important;
+  padding:0 13px!important;border:1px solid #444a45!important;
+  border-radius:7px!important;background:#171a18!important;
+  color:#d5d8d1!important;font-size:10px!important;font-weight:550!important;
+  letter-spacing:.01em!important;box-shadow:none!important;
+}
+.gear-screen .page-heading .primary:hover{background:#1d211e!important;border-color:#626a60!important}
+.gear-screen .page-heading .primary:active{transform:translateY(1px)}
+.home-reference .home-feature{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;padding:16px!important;
+  border-color:#3a3e3b!important;box-shadow:none!important;
+}
+.home-reference .home-feature:before{
+  background:rgba(0,0,0,.54)!important;
+  box-shadow:none!important;
+}
+.home-reference .home-feature-icon,.home-reference .home-feature-arrow{display:none!important}
+.home-reference .home-feature-copy{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 1 auto!important;min-width:0!important;width:100%!important;
+  padding:0!important;text-align:center!important;
+}
+.home-reference .home-feature strong{
+  color:#f0f0eb!important;font-size:clamp(19px,4.6vw,23px)!important;
+  font-weight:620!important;letter-spacing:.015em!important;line-height:1.15!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.38)!important;
+}
+.home-reference .home-feature small{display:none!important}
+.home-reference .home-feature:hover{transform:none!important;box-shadow:none!important}
+.home-reference .home-feature:focus-visible{outline:2px solid #858d7e!important;outline-offset:2px}
+.home-reference .home-hero,.home-reference .home-feature{
+  box-shadow:none!important;
+}
+.home-reference .home-edit{box-shadow:none!important}
+.app-shell:has(.home-reference) .bottom-nav,
+.app-shell:has(.home-reference) .bottom-nav button.active:before{
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.app-shell:has(.home-reference) .bottom-nav{background:#090b0a!important}
