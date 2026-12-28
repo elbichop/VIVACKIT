@@ -106,7 +106,7 @@
     db=await openDB();
     gear=await getAll("gear");
     entries=await getAll("diary");
-    const savedSettings=await getAll("settings"); if(savedSettings.length){homeSettings={...homeSettings,...savedSettings[0]};if(homeSettings.title==="Prepara tu próxima salida"){homeSettings.title="VIVAC KIT";await put("settings",homeSettings);}}
+    const savedSettings=await getAll("settings"); if(savedSettings.length){homeSettings={...homeSettings,...savedSettings[0]};let changed=false;if(homeSettings.title==="Prepara tu próxima salida"){homeSettings.title="VIVAC KIT";changed=true;}if(homeSettings.image==="./assets/field-cover.svg"){homeSettings.image="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=85";changed=true;}if(homeSettings.subtitle==="Cuaderno de campo y equipo personal"){homeSettings.subtitle="EXPLORA • PLANIFICA • DISFRUTA";changed=true;}if(changed)await put("settings",homeSettings);}
     if(!gear.length){ for(const g of seedGear) await put("gear",g); gear=[...seedGear]; }
     document.querySelector("#itemCategory").innerHTML=CATEGORIES.map(c=>`<option>${c}</option>`).join("");
     bindHomeSettings();
