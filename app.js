@@ -224,27 +224,14 @@
   }
   function renderGuideDetail(){
     const g=guides[currentGuide];
-    const knotVisuals={
-      "Nudo corredizo (Slip Knot)":{image:"./assets/field-cover.svg",url:"",source:"Animated Knots by Grog"},
-      "Nudo tensor (Taut-Line Hitch)":{image:"./assets/field-cover.svg",url:"",source:"Animated Knots by Grog · Midshipman's Hitch"},
-      "Vuelta de camionero (Trucker's Hitch)":{image:"./assets/field-cover.svg",url:"",source:"Animated Knots by Grog"},
-      "Nudo prusik":{image:"./assets/field-cover.svg",url:"",source:"Animated Knots by Grog"},
-      "Nudo de alondra (Lark's Head)":{image:"./assets/field-cover.svg",url:"",source:"Animated Knots by Grog · Cow Hitch / Lark's Head"},
-      "Vuelta de escota (Sheet Bend)":{image:"./assets/field-cover.svg",url:"",source:"Animated Knots by Grog"},
-      "Nudo Farrimond":{image:"./assets/field-cover.svg",url:"",source:"Animated Knots by Grog"}
-    };
-    const originalVisuals={
-      "Ocho de tope":"./assets/field-cover.svg",
-      "As de guía":"./assets/field-cover.svg",
-      "Ballestrinque":"./assets/field-cover.svg",
-      "Nudo llano":"./assets/field-cover.svg"
-    };
+    const knotVisuals={};
+    const originalVisuals={};
     app.innerHTML=`<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>${g.ref}</span></div><section class="guide-detail"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><article><div class="section-kicker">${g.ref}</div><h1>${g.title}</h1><p>${g.summary}</p>${g.sections.map(s=>{
       const visual=knotVisuals[s[0]];
       const original=originalVisuals[s[0]];
       return `<section class="guide-topic"><h3>${s[0]}</h3><p>${s[1]}</p>${s[3]?`<div class="step-guide"><h4>Procedimiento paso a paso</h4><ol>${s[3].map(step=>`<li>${step}</li>`).join("")}</ol>
       ${visual?`<figure class="knot-figure knot-new-figure"><img src="${visual.image}" alt="Fotografía del nudo ${s[0]} terminado" loading="lazy"><figcaption>${visual.source} · Imagen del nudo terminado.</figcaption><span class="knot-animation-link">Secuencia y pasos disponibles sin conexión</span></figure>`:original?`<figure class="knot-figure"><img src="${original}" alt="Secuencia ilustrada del nudo ${s[0]}, NOAA" loading="lazy"><figcaption>Ilustración: NOAA · Material gráfico local</figcaption></figure>`:s[0]==="Amarre de piedra (Stone / Pebble Hitch)"?`<div class="knot-reference-note">Este amarre tiene variantes y no he encontrado una secuencia gráfica fiable y normalizada. Practícalo primero con poca tensión y comprueba que no daña la lona.</div>`:""}${visual||original?`<p class="diagram-note">La imagen muestra el montaje terminado. Para ver la formación de cada vuelta, abre la secuencia animada enlazada.</p>`:""}</div>`:""}<div class="warning">${s[2]}</div></section>`;
-    }).join("")}<div class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional. Para nudos de carga, escalada o rescate, recibe instrucción presencial cualificada.</div>${g.title==="NUDOS"?`<p class="diagram-note">Guía local: consulta los pasos guardados en este dispositivo.</p>`:""}</article></section>`;
+    }).join("")}<div class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional. Para nudos de carga, escalada o rescate, recibe instrucción presencial cualificada.</div>${g.title==="NUDOS"?`<p class="diagram-note">Guía local: los procedimientos escritos están disponibles sin conexión. Los diagramas ilustrados específicos de cada nudo quedan pendientes de incorporar.</p>`:""}</article></section>`;
     document.querySelector("#guideBack").onclick=()=>{currentGuide=null;renderGuides();};
   }
 
