@@ -249,11 +249,43 @@
   }
 
   function renderMap(){
-    app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 04</div><h1>Mapa</h1></div></div><section class="map-tools"><p>Busca un lugar o introduce coordenadas para situarlo en el mapa. Comprueba siempre el trazado, los accesos y las restricciones sobre el terreno.</p><form id="mapSearch" class="map-search"><label>Buscar lugar<input name="place" placeholder="Ej. Sierra de Grazalema" required></label><button class="primary" type="submit">Buscar en el mapa</button></form><div class="form-row"><label>Latitud<input id="mapLat" type="number" step="any" min="-90" max="90" placeholder="37.0000"></label><label>Longitud<input id="mapLon" type="number" step="any" min="-180" max="180" placeholder="-5.0000"></label></div><button class="secondary full" id="showCoords">Situar coordenadas</button></section><div class="map-frame" id="mapFrame"><div class="offline-map-placeholder"><span>VIVAC KIT / MAPA LOCAL</span><strong>Sin cartografía base</strong><p>Introduce coordenadas para situar un punto de referencia en esta cuadrícula local.</p><i>⊕</i></div></div><p class="map-credit">Este visor básico no contiene calles ni curvas de nivel. Para navegación real, guarda previamente un mapa topográfico offline en tu dispositivo.</p><div class="warning">Antes de salir, descarga cartografía oficial para uso sin cobertura, lleva batería suficiente y confirma permisos, meteorología y posibles cierres. No dependas del móvil como único medio de orientación.</div>`;
-    document.querySelector("#mapSearch").onsubmit=e=>{e.preventDefault();const q=e.currentTarget.elements.place.value.trim();alert("La búsqueda por nombre necesita internet. Introduce las coordenadas del lugar para usar el mapa sin conexión.");};
-    document.querySelector("#showCoords").onclick=()=>{const latText=document.querySelector("#mapLat").value.trim(),lonText=document.querySelector("#mapLon").value.trim(),lat=Number(latText),lon=Number(lonText);if(!latText||!lonText||!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat>90||lon < -180||lon>180){alert("Introduce una latitud entre -90 y 90 y una longitud entre -180 y 180.");return;}const d=.08,bbox=[lon-d,lat-d,lon+d,lat+d].join("%2C");document.querySelector("#mapFrame").innerHTML="<div class=\"offline-map-placeholder\"><span>PUNTO GUARDADO EN PANTALLA</span><strong>"+lat.toFixed(5)+", "+lon.toFixed(5)+"</strong><p>Guarda estas coordenadas también en tu mapa topográfico offline.</p><i>⊕</i></div>";};
+    let saved={name:"",route:[],waypoints:[]};
+    try{saved=JSON.parse(localStorage.getItem("vivac-kit-map")||"null")||saved;}catch(e){}
+    const route=saved.route||[];
+    const waypoints=saved.waypoints||[];
+    const all=route.concat(waypoints);
+    const latitudes=all.map(p=>p.lat),longitudes=all.map(p=>p.lon);
+    const minLat=latitudes.length?Math.min.apply(null,latitudes):37,maxLat=latitudes.length?Math.max.apply(null,latitudes):38;
+    const minLon=longitudes.length?Math.min.apply(null,longitudes):-6,maxLon=longitudes.length?Math.max.apply(null,longitudes):-5;
+    const spanLat=Math.max(.02,maxLat-minLat),spanLon=Math.max(.02,maxLon-minLon);
+    const px=lon=>30+(lon-minLon+spanLon*.1)/(spanLon*1.2)*540;
+    const py=lat=>330-(lat-minLat+spanLat*.1)/(spanLat*1.2)*290;
+    const routeD=route.map((p,i)=>(i?"L":"M")+px(p.lon).toFixed(1)+" "+py(p.lat).toFixed(1)).join(" ");
+    app.innerHTML="<div class=\"page-heading\"><div><div class=\"section-kicker\">FIELD NOTES / 04</div><h1>Mapa sin conexión</h1></div></div>"+
+      "<section class=\"map-tools\"><p>Importa un archivo GPX guardado en tu móvil. La ruta y sus puntos se conservarán en este dispositivo y podrás verlos sin cobertura.</p>"+
+      "<label>Importar ruta GPX<input id=\"gpxFile\" type=\"file\" accept=\".gpx,application/gpx+xml,text/xml\"></label>"+
+      "<div class=\"form-row\"><label>Latitud<input id=\"mapLat\" type=\"number\" step=\"any\" placeholder=\"37.0000\"></label><label>Longitud<input id=\"mapLon\" type=\"number\" step=\"any\" placeholder=\"-5.0000\"></label></div>"+
+      "<div class=\"map-action-row\"><button class=\"secondary\" id=\"locateMe\">Mi posición</button><button class=\"primary\" id=\"saveWaypoint\">Guardar punto</button></div></section>"+
+      "<div class=\"offline-map-board\"><div class=\"offline-map-heading\"><span>MAPA LOCAL / GPX</span><span>"+route.length+" PUNTOS</span></div>"+
+      "<svg class=\"offline-map-svg\" viewBox=\"0 0 600 360\" role=\"img\" aria-label=\"Trazado GPX almacenado localmente\"><defs><pattern id=\"offlineGrid\" width=\"30\" height=\"30\" patternUnits=\"userSpaceOnUse\"><path d=\"M30 0H0V30\" fill=\"none\" stroke=\"#c9c4b5\" stroke-width=\".8\"/></pattern></defs><rect width=\"600\" height=\"360\" fill=\"#e9e7dc\"/><rect width=\"600\" height=\"360\" fill=\"url(#offlineGrid)\"/>"+
+      (routeD?"<path d=\""+routeD+"\" fill=\"none\" stroke=\"#52684a\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>":"<text x=\"300\" y=\"165\" text-anchor=\"middle\" fill=\"#697365\" font-size=\"15\">Importa un GPX para ver tu ruta</text>")+
+      waypoints.map(p=>"<g><circle cx=\""+px(p.lon)+"\" cy=\""+py(p.lat)+"\" r=\"8\" fill=\"#a45b3e\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\""+(px(p.lon)+11)+"\" y=\""+(py(p.lat)-10)+"\" fill=\"#29382c\" font-size=\"11\">"+escapeHTML(p.name||"Punto")+"</text></g>").join("")+"</svg>"+
+      "<p class=\"map-credit\">"+(saved.name?"Ruta: "+escapeHTML(saved.name):"No hay ruta cargada")+" · "+waypoints.length+" puntos guardados</p></div>"+
+      "<button class=\"secondary full\" id=\"clearOfflineMap\">Borrar datos del mapa</button>"+
+      "<div class=\"warning\">Este visor dibuja tracks y waypoints GPX sobre una cuadrícula, no cartografía topográfica. No muestra caminos, curvas de nivel ni obstáculos. Lleva un mapa topográfico offline fiable y brújula; no dependas solo del teléfono.</div>";
+    document.querySelector("#gpxFile").onchange=async e=>{
+      const file=e.target.files[0];if(!file)return;
+      try{const xml=new DOMParser().parseFromString(await file.text(),"application/xml");if(xml.querySelector("parsererror"))throw new Error("Archivo GPX no válido");
+        const nodes=Array.from(xml.querySelectorAll("trkpt,rtept"));const pts=nodes.map(n=>({lat:Number(n.getAttribute("lat")),lon:Number(n.getAttribute("lon"))})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
+        const wps=Array.from(xml.querySelectorAll("wpt")).map(n=>({lat:Number(n.getAttribute("lat")),lon:Number(n.getAttribute("lon")),name:n.querySelector("name")?.textContent||"Punto"})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
+        if(!pts.length&&!wps.length)throw new Error("No se encontraron puntos GPX");
+        localStorage.setItem("vivac-kit-map",JSON.stringify({name:file.name,route:pts,waypoints:wps}));renderMap();
+      }catch(err){alert("No se pudo importar el GPX: "+err.message);}
+    };
+    document.querySelector("#locateMe").onclick=()=>{if(!navigator.geolocation){alert("Geolocalización no disponible");return;}navigator.geolocation.getCurrentPosition(p=>{document.querySelector("#mapLat").value=p.coords.latitude.toFixed(6);document.querySelector("#mapLon").value=p.coords.longitude.toFixed(6);},()=>alert("No se pudo obtener la posición GPS"),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});};
+    document.querySelector("#saveWaypoint").onclick=()=>{const lat=Number(document.querySelector("#mapLat").value),lon=Number(document.querySelector("#mapLon").value);if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat>90||lon < -180||lon>180){alert("Introduce coordenadas válidas");return;}saved.waypoints.push({lat:lat,lon:lon,name:"Punto "+(saved.waypoints.length+1)});localStorage.setItem("vivac-kit-map",JSON.stringify(saved));renderMap();};
+    document.querySelector("#clearOfflineMap").onclick=()=>{if(confirm("¿Borrar la ruta y los puntos guardados?")){localStorage.removeItem("vivac-kit-map");renderMap();}};
   }
-
   function renderDiary(){
     entries.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 05</div><h1>Diario de aventuras</h1></div><button class="primary" id="addTrip">+ Nueva</button></div>
