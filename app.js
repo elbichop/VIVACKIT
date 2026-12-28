@@ -16,7 +16,7 @@
   let guideSearch = "";
   let currentGuide = null;
   let prepItems = [];
-  let homeSettings = {id:"home",title:"Prepara tu próxima salida",subtitle:"Cuaderno de campo y equipo personal",image:"./assets/field-cover.svg"};
+  let homeSettings = {id:"home",title:"VIVAC KIT",subtitle:"Cuaderno de campo y equipo personal",image:"./assets/field-cover.svg"};
 
   const seedGear = [
     {id:cryptoId(),name:"Mochila 40 L",category:"Mochila",quantity:1,weight:1200,prepared:false,notes:"Ajustar correas antes de salir"},
@@ -177,7 +177,6 @@
       <div class="home-progress-track"><span style="width:${p}%"></span></div>
       <div class="home-mini-stats"><div><span>PESO INVENTARIO</span><strong>${formatWeight(totalWeight)}</strong></div><div><span>ARTÍCULOS</span><strong>${gear.length}</strong></div><div><span>PREPARADOS</span><strong>${prepared}</strong></div></div>
     </section>
-    <section class="home-plan-callout"><div><span class="home-eyebrow dark">ANTES DE SALIR</span><h2>Prepara tu próxima ruta</h2><p>Genera una checklist orientativa según la actividad, duración y época del año.</p></div><div class="home-plan-actions"><button class="primary" id="openPlanner">Preparar salida ↗</button><button class="emergency-shortcut" id="emergencyHome">112 · Emergencias</button></div></section>
     <section class="home-shortcuts"><div class="home-section-heading"><div><span class="home-eyebrow dark">ACCESO RÁPIDO</span><h2>Explora tu kit</h2></div><span class="home-index">01 — 04</span></div>
       <div class="home-feature-grid">
         <button class="home-feature home-feature-inventory" data-view="gear"><span class="home-feature-index">01 / EQUIPO</span><span class="home-feature-icon">↗</span><strong>Inventario</strong><small>Controla tu material y su peso</small></button>
@@ -190,15 +189,13 @@
     <section class="backup-panel"><div><span class="home-eyebrow dark">TUS DATOS</span><h2>Cuaderno personal</h2><p>Guarda una copia de inventario, diario, portada y puntos del mapa para trasladarla o recuperarla.</p></div><div class="backup-actions"><button class="secondary" id="exportBackup">Exportar copia</button><label class="secondary backup-import">Importar copia<input id="importBackup" type="file" accept="application/json,.json"></label></div></section>
     <p class="data-note">Los datos se guardan en este dispositivo. Exporta una copia periódicamente: borrar los datos del navegador puede provocar su pérdida. Las fotografías pueden hacer que el archivo de copia sea grande.</p>`;
     document.querySelector("#editHome").onclick=openHomeSettings;
-    document.querySelector("#openPlanner").onclick=()=>{document.querySelector("#plannerDialog").showModal();buildPlan();};
-    document.querySelector("#emergencyHome").onclick=()=>alert("Emergencias en España: 112. Facilita ubicación, qué ha ocurrido y cuántas personas necesitan ayuda.");
     document.querySelector("#exportBackup").onclick=exportBackup;
     document.querySelector("#importBackup").onchange=importBackup;
   }
   function bindHomeSettings(){
     document.querySelector("#homeForm").addEventListener("submit",async e=>{
       e.preventDefault();const f=new FormData(e.currentTarget),file=f.get("imageFile");
-      homeSettings.title=String(f.get("title")||"").trim()||"Prepara tu próxima salida";
+      homeSettings.title=String(f.get("title")||"").trim()||"VIVAC KIT";
       homeSettings.subtitle=String(f.get("subtitle")||"").trim();
       if(file&&file.size)homeSettings.image=await resizeImage(file);
       await put("settings",homeSettings);document.querySelector("#homeDialog").close();renderHome();
@@ -267,26 +264,6 @@
   }
 
   function haversine(a,b){const rad=Math.PI/180,dLat=(b.lat-a.lat)*rad,dLon=(b.lon-a.lon)*rad,x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
-  function buildPlan(){
-    const form=document.querySelector("#plannerForm");if(!form)return;
-    const activity=form.elements.activity.value,days=Number(form.elements.days.value)||1,season=form.elements.season.value,people=Math.max(1,Number(form.elements.people.value)||1);
-    const base=[["Mochila","Mochila adecuada"],["Orientación","Mapa topográfico de la zona"],["Orientación","Brújula"],["Agua","Agua suficiente y recipientes"],["Alimentación","Comida y tentempiés"],["Iluminación","Frontal y pilas cargadas"],["Primeros auxilios","Botiquín personal"],["Seguridad","Teléfono cargado y batería auxiliar"],["Ropa","Capa impermeable o cortaviento"]];
-    if(activity!=="senderismo")base.push(["Refugio","Tienda o refugio permitido"],["Descanso","Saco de dormir adecuado al mínimo previsto"],["Descanso","Esterilla aislante"],["Cocina","Sistema de cocina permitido"]);
-    if(days>1)base.push(["Alimentación","Raciones para cada día y margen"],["Higiene","Bolsa para retirar residuos"],["Ropa","Ropa seca de recambio"]);
-    if(days>=3)base.push(["Seguridad","Plan de emergencia y contacto externo"],["Otros","Reparación básica de equipo"]);
-    if(season==="frio")base.push(["Ropa","Guantes, gorro y capa térmica"],["Descanso","Aislamiento adecuado para frío"]);
-    if(season==="calor")base.push(["Agua","Reserva extra y protección solar"],["Ropa","Gorra y protección solar"]);
-    if(season==="lluvia")base.push(["Ropa","Protección impermeable para mochila y ropa"],["Refugio","Comprobar impermeabilidad y drenaje"]);
-    const unique=[...new Map(base.map(x=>[x[1],x])).values()];
-    const matching=unique.map(x=>{const found=gear.find(g=>g.name.toLowerCase()===x[1].toLowerCase());return {...x,found:found?.name||"",checked:!!found?.prepared};});
-    const container=document.querySelector("#plannerResults");
-    container.innerHTML='<div class="planner-summary"><strong>'+unique.length+' comprobaciones recomendadas</strong><span>'+days+' día(s) · '+people+' participante(s)</span><p>Lista orientativa: ajusta cantidades, agua y abrigo al recorrido, al pronóstico oficial y a las necesidades del grupo.</p></div><div class="planner-checklist">'+matching.map((x,i)=>'<label class="planner-check"><input type="checkbox" data-plan="'+i+'" '+(x.checked?'checked':'')+'><span><b>'+escapeHTML(x[1])+'</b><small>'+x[0]+(x.found?' · En inventario: '+escapeHTML(x.found):' · Revisar / añadir')+'</small></span></label>').join("")+'</div><button class="primary full" type="button" id="applyPlan">Añadir selección al inventario</button><p class="form-hint">La lista no sustituye una planificación de ruta, revisión meteorológica ni comprobación de normativa.</p>';
-    container.querySelector("#applyPlan").onclick=async()=>{
-      const selected=[...container.querySelectorAll("[data-plan]:checked")].map(el=>matching[Number(el.dataset.plan)]);
-      for(const item of selected){const existing=gear.find(g=>g.name.toLowerCase()===item[1].toLowerCase());if(existing){existing.prepared=true;await put("gear",existing);}else{await put("gear",{id:cryptoId(),name:item[1],category:item[0],quantity:1,weight:0,prepared:true,notes:"Añadido desde la planificación. Completa el peso real."});}}
-      gear=await getAll("gear");document.querySelector("#plannerDialog").close();renderView("gear");
-    };
-  }
   async function exportBackup(){
     const payload={app:"VIVAC KIT",version:1,exportedAt:new Date().toISOString(),gear,entries,settings:await getAll("settings"),map:localStorage.getItem("vivac-kit-map")};
     const blob=new Blob([JSON.stringify(payload)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="vivac-kit-copia-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);
