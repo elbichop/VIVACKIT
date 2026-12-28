@@ -210,11 +210,11 @@
   function renderGear(){
     const total=gear.reduce((n,g)=>n+g.weight*g.quantity,0);
     const prepared=gear.filter(g=>g.prepared).reduce((n,g)=>n+g.weight*g.quantity,0);
-    app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 02</div><h1>Inventario</h1></div><button class="primary" id="addGear">+ Añadir</button></div>
-      <div class="stats"><div class="stat"><span>Peso total</span><strong>${formatWeight(total)}</strong></div><div class="stat"><span>Preparado</span><strong>${formatWeight(prepared)}</strong></div><div class="stat"><span>Preparación</span><strong>${pct()}%</strong></div></div>
-      <label class="search-field">Buscar material<input id="gearSearch" type="search" value="${escapeAttr(gearSearch)}" placeholder="Nombre, categoría o notas"></label>
+    app.innerHTML=`<section class="screen-shell gear-screen"><header class="screen-masthead"><div class="screen-code">VK / FIELD SYSTEM <span>02 — EQUIPMENT</span></div><div class="page-heading"><div><div class="section-kicker">MÓDULO 02 / CARGA Y PREPARACIÓN</div><h1>Inventario</h1><p class="screen-deck">Control de equipo, cantidades y peso de salida.</p></div><button class="primary" id="addGear">+ Añadir equipo</button></div></header>
+      <section class="screen-metrics"><div class="screen-block-label">LECTURA DE CARGA <span>LIVE DATA</span></div><div class="stats"><div class="stat"><span>Peso total</span><strong>${formatWeight(total)}</strong></div><div class="stat"><span>Preparado</span><strong>${formatWeight(prepared)}</strong></div><div class="stat"><span>Preparación</span><strong>${pct()}%</strong></div></div></section>
+      <section class="screen-workspace gear-workspace"><div class="screen-block-label">01 / MATERIAL Y CATEGORÍAS</div><label class="search-field">Buscar material<input id="gearSearch" type="search" value="${escapeAttr(gearSearch)}" placeholder="Nombre, categoría o notas"></label>
       <div class="filters">${["Todos",...CATEGORIES].map(c=>`<button class="${gearFilter===c?"active":""}" data-filter="${c}">${c}</button>`).join("")}</div>
-      <div class="gear-list">${gear.filter(g=>(gearFilter==="Todos"||g.category===gearFilter)&&(!gearSearch||[g.name,g.category,g.notes].join(" ").toLowerCase().includes(gearSearch.toLowerCase()))).map(g=>`<div class="gear-row"><input type="checkbox" data-prepare="${g.id}" ${g.prepared?"checked":""}><div><h3>${escapeHTML(g.name)}</h3><p>${g.category} · ×${g.quantity} · ${formatWeight(g.weight*g.quantity)}${g.notes?" · "+escapeHTML(g.notes):""}</p></div><div class="gear-actions"><button data-edit="${g.id}" aria-label="Editar">Editar</button><button data-delete="${g.id}" aria-label="Eliminar">×</button></div></div>`).join("")||'<p>No hay objetos que coincidan.</p>'}</div>`;
+      <div class="gear-list">${gear.filter(g=>(gearFilter==="Todos"||g.category===gearFilter)&&(!gearSearch||[g.name,g.category,g.notes].join(" ").toLowerCase().includes(gearSearch.toLowerCase()))).map(g=>`<div class="gear-row"><input type="checkbox" data-prepare="${g.id}" ${g.prepared?"checked":""}><div><h3>${escapeHTML(g.name)}</h3><p>${g.category} · ×${g.quantity} · ${formatWeight(g.weight*g.quantity)}${g.notes?" · "+escapeHTML(g.notes):""}</p></div><div class="gear-actions"><button data-edit="${g.id}" aria-label="Editar">Editar</button><button data-delete="${g.id}" aria-label="Eliminar">×</button></div></div>`).join("")||'<p>No hay objetos que coincidan.</p>'}</div></section></section>`;
     document.querySelector("#addGear").onclick=()=>openItem();
     document.querySelector("#gearSearch").oninput=e=>{const pos=e.target.selectionStart;gearSearch=e.target.value;renderGear();const field=document.querySelector("#gearSearch");field.focus();field.setSelectionRange(pos,pos);};
     app.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{gearFilter=b.dataset.filter;renderGear();});
@@ -222,6 +222,7 @@
     app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openItem(gear.find(g=>g.id===b.dataset.edit)));
     app.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{if(confirm("¿Eliminar este objeto?")){await remove("gear",b.dataset.delete);gear=await getAll("gear");renderGear();}});
   }
+
 
   function openItem(item){
     const f=document.querySelector("#itemForm");
@@ -232,11 +233,12 @@
   function renderGuides(){
     if(currentGuide!==null){ renderGuideDetail(); return; }
     const matches=guides.map((g,i)=>({g,i})).filter(({g})=>!guideSearch||[g.title,g.summary,...g.sections.flat()].join(" ").toLowerCase().includes(guideSearch.toLowerCase()));
-    app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 03</div><h1>Guías de campo</h1></div></div><label class="search-field">Buscar en las guías<input id="guideSearch" type="search" value="${escapeAttr(guideSearch)}" placeholder="Orientación, agua, nudos…"></label><div class="guide-grid">${matches.map(({g,i})=>`<button class="guide-card" data-guide="${i}"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><div><span>${g.ref}</span><h2>${g.title}</h2><p>${g.summary}</p></div></button>`).join("")||'<p>No hay guías que coincidan con la búsqueda.</p>'}</div>`;
+    app.innerHTML=`<section class="screen-shell guides-screen"><header class="screen-masthead"><div class="screen-code">VK / FIELD MANUAL <span>03 — KNOWLEDGE</span></div><div class="page-heading"><div><div class="section-kicker">MÓDULO 03 / MANUAL DE CAMPO</div><h1>Guías de campo</h1><p class="screen-deck">Consulta práctica para preparar y resolver situaciones en montaña.</p></div></div><div class="manual-index"><span>ÍNDICE DE CONSULTA</span><strong>${String(matches.length).padStart(2,"0")} <small>DOCUMENTOS</small></strong></div></header><section class="screen-workspace guides-workspace"><div class="screen-block-label">BIBLIOTECA TÉCNICA <span>OFFLINE LIBRARY</span></div><label class="search-field">Buscar en las guías<input id="guideSearch" type="search" value="${escapeAttr(guideSearch)}" placeholder="Orientación, agua, nudos…"></label><div class="guide-grid">${matches.map(({g,i})=>`<button class="guide-card" data-guide="${i}"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><div><span>${g.ref}</span><h2>${g.title}</h2><p>${g.summary}</p></div></button>`).join("")||'<p>No hay guías que coincidan con la búsqueda.</p>'}</div></section></section>`;
     const guideField=document.querySelector("#guideSearch");
     guideField.oninput=e=>{const pos=e.target.selectionStart;guideSearch=e.target.value;renderGuides();const field=document.querySelector("#guideSearch");field.focus();field.setSelectionRange(pos,pos);};
     app.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>{currentGuide=Number(b.dataset.guide);renderGuides();});
   }
+
 
   function knotStepArt(name,index,total){
     const n=name.toLowerCase(),step=index+1,markerX=28+(index/Math.max(1,total-1))*140,markerY=92-(index%2)*48;
@@ -323,14 +325,15 @@
   function renderDiary(){
     entries.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     const totalKm=entries.reduce((n,e)=>n+(Number(e.distance)||0),0),totalAscent=entries.reduce((n,e)=>n+(Number(e.ascent)||0),0);
-    app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 05</div><h1>Diario de aventuras</h1></div><button class="primary" id="addTrip">+ Nueva</button></div>
-      <div class="stats"><div class="stat"><span>Salidas</span><strong>${entries.length}</strong></div><div class="stat"><span>Distancia</span><strong>${totalKm.toFixed(1)} km</strong></div><div class="stat"><span>Desnivel +</span><strong>${Math.round(totalAscent)} m</strong></div></div>
-      <label class="search-field">Buscar aventuras<input id="diarySearch" type="search" value="${escapeAttr(diarySearch)}" placeholder="Título, lugar o descripción"></label>
-      <div class="diary-list">${entries.filter(e=>!diarySearch||[e.title,e.place,e.description].join(" ").toLowerCase().includes(diarySearch.toLowerCase())).map(e=>`<button class="diary-card" data-entry="${e.id}">${e.photos?.[0]?`<img src="${e.photos[0]}" alt="">`:`<div class="diary-placeholder">${(e.place||e.title||"VK").slice(0,2).toUpperCase()}</div>`}<div><span>${formatDate(e.date)} · ${escapeHTML(e.duration||"Sin duración")}</span><h2>${escapeHTML(e.title)}</h2><p>${escapeHTML(e.description||e.observations||"Sin descripción")}</p></div></button>`).join("")||'<p>Aún no hay aventuras registradas.</p>'}</div>`;
+    app.innerHTML=`<section class="screen-shell diary-screen"><header class="screen-masthead"><div class="screen-code">VK / EXPEDITION LOG <span>05 — ARCHIVE</span></div><div class="page-heading"><div><div class="section-kicker">MÓDULO 05 / REGISTRO DE SALIDAS</div><h1>Diario de campo</h1><p class="screen-deck">Memoria de rutas, vivacs y jornadas en la montaña.</p></div><button class="primary" id="addTrip">+ Nueva salida</button></div></header>
+      <section class="screen-metrics"><div class="screen-block-label">RESUMEN DE ACTIVIDAD <span>LOG DATA</span></div><div class="stats"><div class="stat"><span>Salidas</span><strong>${entries.length}</strong></div><div class="stat"><span>Distancia</span><strong>${totalKm.toFixed(1)} km</strong></div><div class="stat"><span>Desnivel +</span><strong>${Math.round(totalAscent)} m</strong></div></div></section>
+      <section class="screen-workspace diary-workspace"><div class="screen-block-label">01 / ARCHIVO DE EXPEDICIONES</div><label class="search-field">Buscar aventuras<input id="diarySearch" type="search" value="${escapeAttr(diarySearch)}" placeholder="Título, lugar o descripción"></label>
+      <div class="diary-list">${entries.filter(e=>!diarySearch||[e.title,e.place,e.description].join(" ").toLowerCase().includes(diarySearch.toLowerCase())).map(e=>`<button class="diary-card" data-entry="${e.id}">${e.photos?.[0]?`<img src="${e.photos[0]}" alt="">`:`<div class="diary-placeholder">${(e.place||e.title||"VK").slice(0,2).toUpperCase()}</div>`}<div><span>${formatDate(e.date)} · ${escapeHTML(e.duration||"Sin duración")}</span><h2>${escapeHTML(e.title)}</h2><p>${escapeHTML(e.description||e.observations||"Sin descripción")}</p></div></button>`).join("")||'<p>Aún no hay aventuras registradas.</p>'}</div></section></section>`;
     document.querySelector("#addTrip").onclick=()=>openTrip();
     document.querySelector("#diarySearch").oninput=e=>{const pos=e.target.selectionStart;diarySearch=e.target.value;renderDiary();const field=document.querySelector("#diarySearch");field.focus();field.setSelectionRange(pos,pos);};
     app.querySelectorAll("[data-entry]").forEach(b=>b.onclick=()=>openEntryDetail(entries.find(e=>e.id===b.dataset.entry)));
   }
+
 
   function openTrip(entry){
     const f=document.querySelector("#tripForm"); f.reset(); f.elements.id.value=entry?.id||""; f.elements.title.value=entry?.title||""; f.elements.date.value=entry?.date||new Date().toISOString().slice(0,10); f.elements.place.value=entry?.place||""; f.elements.duration.value=entry?.duration||""; f.elements.distance.value=entry?.distance||""; f.elements.ascent.value=entry?.ascent||""; f.elements.description.value=entry?.description||""; f.elements.observations.value=entry?.observations||""; f.elements.gear.value=entry?.gear||"";
