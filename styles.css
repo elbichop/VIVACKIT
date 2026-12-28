@@ -150,3 +150,33 @@ dialog form { padding:16px; }
 .map-links{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 18px;font-size:12px}
 .map-links a{color:var(--olive);font-weight:700}
 @media(max-width:420px){.map-search{grid-template-columns:1fr}.map-frame{height:330px}}
+
+/* Navegación compacta y controles de campo */
+.bottom-nav{height:68px;padding:5px 8px max(5px,env(safe-area-inset-bottom));grid-template-columns:repeat(5,minmax(0,1fr));}
+.bottom-nav button{gap:0;border-right:0;position:relative;min-height:48px;transition:color .18s ease,background .18s ease;}
+.bottom-nav button svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.bottom-nav button span,.bottom-nav button small{display:none;}
+.bottom-nav button.active{background:rgba(83,102,74,.09);border-bottom:0;}
+.bottom-nav button.active::after{content:"";position:absolute;bottom:0;left:30%;right:30%;height:3px;background:var(--olive);}
+.bottom-nav button:focus-visible,.primary:focus-visible,.secondary:focus-visible,.icon-btn:focus-visible{outline:2px solid var(--earth);outline-offset:3px;}
+.primary,.secondary,.icon-btn,.filters button{transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;}
+.primary{border-color:var(--forest);letter-spacing:.04em;text-transform:uppercase;font:700 11px monospace;}
+.primary:hover{background:var(--olive);border-color:var(--olive);}
+.secondary{font:700 11px monospace;letter-spacing:.04em;text-transform:uppercase;}
+.secondary:hover{background:var(--forest);color:var(--warm);}
+.icon-btn{display:grid;place-items:center;font-size:20px;line-height:1;}
+.guide-detail{border:0;background:transparent;}
+.guide-detail>img{display:block;border:1px solid var(--line);height:190px;}
+.guide-detail article{padding:15px 0;}
+.guide-topic{padding:0 0 18px;margin:0 0 18px;}
+.guide-topic h3{font-size:20px;letter-spacing:-.02em;}
+.step-guide{padding:13px;background:#eeeadf;border:1px solid #c9c2b1;}
+.rope-sequence{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 8px;}
+.rope-step{padding:8px;background:#f7f4eb;border:1px solid #c9c2b1;min-width:0;}
+.rope-step-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d8d1c1;padding-bottom:5px;margin-bottom:5px;}
+.rope-step-head span{font:700 11px monospace;color:var(--olive);}
+.rope-step-head small{font:700 8px monospace;letter-spacing:.08em;color:var(--stone);}
+.rope-step svg{width:100%;height:76px;display:block;overflow:visible;}
+.rope-step svg g{vector-effect:non-scaling-stroke;}
+.diagram-note{font-size:10px;margin:8px 0 0;}
+@media(min-width:700px){.bottom-nav{height:72px;}}
