@@ -224,7 +224,7 @@
   }
 
   function knotStepArt(name,index,total){
-    const n=name.toLowerCase(),step=index+1;
+    const n=name.toLowerCase(),step=index+1,markerX=28+(index/Math.max(1,total-1))*140,markerY=92-(index%2)*48;
     const post=n.includes("ballestrinque")||n.includes("tensor")||n.includes("prusik")||n.includes("farrimond");
     const join=n.includes("escota")||n.includes("llano"),loop=n.includes("guía")||n.includes("corredizo")||n.includes("ocho"),stone=n.includes("piedra");
     let rope="";
@@ -234,7 +234,7 @@
     else if(stone)rope='<path d="M20 45 Q95 8 175 45 L160 100 Q95 72 35 100Z" fill="#c6c1b2" stroke="#9b9688" stroke-width="2"/><ellipse cx="96" cy="58" rx="26" ry="19" fill="#b4a58c" stroke="#897a64" stroke-width="2"/><path d="M25 92 Q95 123 168 92" fill="none" stroke="#a18b68" stroke-width="8"/>';
     else if(loop)rope='<path d="M20 80 C20 15 145 15 145 80 C145 110 75 110 75 70 C75 48 110 45 110 70" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/><path d="M110 70 Q145 95 178 45" fill="none" stroke="#667653" stroke-width="8" stroke-linecap="round"/>';
     else rope='<path d="M20 42 Q55 5 90 42 Q125 80 160 42" fill="none" stroke="#667653" stroke-width="9" stroke-linecap="round"/><path d="M20 82 Q55 119 90 82 Q125 45 160 82" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/>';
-    return '<svg viewBox="0 0 196 126" role="img" aria-label="Esquema orientativo del paso '+step+' de '+total+'"><rect x="1" y="1" width="194" height="124" fill="#f8f6ef" stroke="#d7d1c2"/>'+rope+'<path d="M156 16h14m-6-5 6 5-6 5" fill="none" stroke="#53664a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="15" font-size="8" fill="#53664a" font-family="monospace">PASO '+String(step).padStart(2,"0")+'</text><text x="184" y="118" text-anchor="end" font-size="7" fill="#777c6a" font-family="monospace">ESQUEMA DIDÁCTICO</text></svg>';
+    return '<svg viewBox="0 0 196 126" role="img" aria-label="Esquema orientativo del paso '+step+' de '+total+'"><rect x="1" y="1" width="194" height="124" fill="#f8f6ef" stroke="#d7d1c2"/>'+rope+'<circle cx="'+markerX+'" cy="'+markerY+'" r="10" fill="#29382c" stroke="#f8f6ef" stroke-width="3"/><text x="'+markerX+'" y="'+(markerY+3)+'" text-anchor="middle" font-size="8" fill="#fff" font-family="monospace">'+step+'</text><text x="12" y="15" font-size="8" fill="#53664a" font-family="monospace">PASO '+String(step).padStart(2,"0")+'</text><text x="184" y="118" text-anchor="end" font-size="7" fill="#777c6a" font-family="monospace">ESQUEMA DIDÁCTICO</text></svg>';
   }
   function renderGuideDetail(){
     const g=guides[currentGuide];
