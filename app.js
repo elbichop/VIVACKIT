@@ -123,8 +123,6 @@
     });
     document.querySelectorAll(".bottom-nav button").forEach(b=>b.addEventListener("click",()=>renderView(b.dataset.view)));
     document.querySelector("#emergencyBtn").addEventListener("click",()=>{ alert("Emergencias España: 112\\nEn caso de riesgo, activa la ubicación solo si te pide el servicio de emergencias."); });
-    document.querySelector("#buildPlan").addEventListener("click",buildPlan);
-    document.querySelector("#plannerForm").addEventListener("change",e=>{if(e.target.name)buildPlan();});
 
     document.querySelector("#itemForm").addEventListener("submit",async e=>{
       e.preventedDefault?.();
