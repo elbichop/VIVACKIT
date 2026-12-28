@@ -255,11 +255,11 @@
   }
   function renderGuideDetail(){
     const g=guides[currentGuide];
-    app.innerHTML='<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>'+g.ref+'</span></div><section class="guide-detail"><img src="'+g.image+'" alt=""><article><div class="section-kicker">'+g.ref+' / GUÍA SIN CONEXIÓN</div><h1>'+g.title+'</h1><p>'+g.summary+'</p>'+g.sections.map(s=>{
+    app.innerHTML='<section class="screen-shell guide-detail-screen"><header class="screen-masthead"><div class="screen-code">VK / FIELD MANUAL <span>03 — REFERENCE</span></div><div class="page-heading"><button class="secondary" id="guideBack">← Todas las guías</button><span>'+g.ref+'</span></div></header><section class="guide-detail"><img src="'+g.image+'" alt=""><article><div class="section-kicker">'+g.ref+' / GUÍA SIN CONEXIÓN</div><h1>'+g.title+'</h1><p>'+g.summary+'</p>'+g.sections.map(s=>{
       const isKnot=g.title==="NUDOS"&&s[3];
       const steps=s[3]?(isKnot?'<div class="knot-step-grid">'+s[3].map((step,i)=>'<figure class="knot-step"><div class="knot-step-art">'+knotStepArt(s[0],i,s[3].length)+'</div><figcaption><b>'+String(i+1).padStart(2,"0")+'</b><span>'+step+'</span></figcaption></figure>').join("")+'</div>':'<ol>'+s[3].map(step=>'<li>'+step+'</li>').join("")+'</ol>'):"";
       return '<section class="guide-topic"><h3>'+s[0]+'</h3><p>'+s[1]+'</p>'+(s[3]?'<div class="step-guide"><h4>'+(isKnot?'Cómo hacerlo · paso a paso':'Procedimiento')+'</h4>'+steps+'</div>':"")+'<div class="warning">'+s[2]+'</div></section>';
-    }).join("")+'<div class="data-note">Contenido y esquemas guardados en la aplicación. Los dibujos son esquemas didácticos simplificados: practica cada técnica sin carga y comprueba el montaje antes de usarlo. No uses estos nudos para escalada, rescate, suspensión de personas ni cargas críticas.</div></article></section>';
+    }).join("")+'<div class="data-note">Contenido y esquemas guardados en la aplicación. Los dibujos son esquemas didácticos simplificados: practica cada técnica sin carga y comprueba el montaje antes de usarlo. No uses estos nudos para escalada, rescate, suspensión de personas ni cargas críticas.</div></article></section></section>';
     document.querySelector("#guideBack").onclick=()=>{currentGuide=null;renderGuides();};
   }
 
