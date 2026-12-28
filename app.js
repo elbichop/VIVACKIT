@@ -179,7 +179,6 @@
     <section class="home-last-trip"><div><span class="home-eyebrow dark">BITÁCORA</span><h2>${latest?"Tu última aventura":"Empieza tu diario"}</h2><p>${latest?escapeHTML(latest.title)+" · "+formatDate(latest.date):"Registra lugares, fotografías y detalles de tus rutas."}</p></div><button class="secondary" data-view="diary">${latest?"Ver diario":"Crear entrada"} ↗</button></section>
     <p class="data-note">Tus datos se guardan en este dispositivo. Borrar los datos del navegador puede provocar su pérdida.</p>`;
     document.querySelector("#editHome").onclick=openHomeSettings;
-    app.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>navigate(b.dataset.view));
   }
   function bindHomeSettings(){
     document.querySelector("#homeForm").addEventListener("submit",async e=>{
