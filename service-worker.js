@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v13-dark-field";
+const CACHE = "vivac-kit-v14-instrument-redesign";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
