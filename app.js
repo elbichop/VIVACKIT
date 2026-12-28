@@ -153,12 +153,33 @@
 
   function renderHome(){
     const p=pct();
-    app.innerHTML=`<section class="hero"><img src="${escapeAttr(homeSettings.image)}" alt="Imagen de portada" onerror="this.style.opacity=.15"><div class="hero-overlay"><div class="section-kicker" style="color:#f1eee4">FIELD NOTES / 01</div><h1>${escapeHTML(homeSettings.title)}</h1><p>${escapeHTML(homeSettings.subtitle)}</p></div></section>
-    <div class="hero-edit-row"><span>PORTADA PERSONALIZABLE</span><button class="secondary" id="editHome">Editar portada</button></div>
-    <section class="readiness"><div class="readiness-row"><span><small>MOCHILA</small><br><strong>${p}%</strong></span><small>${gear.filter(g=>g.prepared).length} / ${gear.length} preparados</small></div><div class="progress"><span style="width:${p}%"></span></div></section>
-    <section class="home-grid">${[["gear","MI MOCHILA","Inventario personal","02"],["guides","GUÍAS DE CAMPO","Técnicas y consulta práctica","03"],["map","MAPA","Cartografía y ubicaciones","04"],["diary","DIARIO DE AVENTURAS","Notas de salida","05"]].map(x=>`<button class="home-card" data-view="${x[0]}"><b>SECCIÓN ${x[3]}</b><strong>${x[1]}</strong><i>${x[2]} →</i></button>`).join("")}</section>
-    <p class="data-note">Tus datos se guardan en este dispositivo mediante almacenamiento local. Borrar los datos del navegador puede provocar su pérdida.</p>`;
+    const prepared=gear.filter(g=>g.prepared).length;
+    const totalWeight=gear.reduce((n,g)=>n+(Number(g.weight)||0)*(Number(g.quantity)||1),0);
+    const latest=entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+    app.innerHTML=`<section class="home-hero">
+      <img src="${escapeAttr(homeSettings.image)}" alt="Paisaje de montaña para la portada" onerror="this.style.opacity=.12">
+      <div class="home-hero-shade"></div>
+      <div class="home-hero-top"><span class="home-live"><i></i> CUADERNO DE CAMPO</span><button class="home-edit" id="editHome" aria-label="Editar portada">Editar</button></div>
+      <div class="home-hero-copy"><span class="home-eyebrow">VIVAC KIT / OUTDOOR JOURNAL</span><h1>${escapeHTML(homeSettings.title)}</h1><p>${escapeHTML(homeSettings.subtitle)}</p></div>
+    </section>
+    <section class="home-overview">
+      <div class="home-overview-heading"><div><span class="home-eyebrow dark">TU EQUIPO</span><h2>Todo listo para salir</h2></div><span class="home-date">${new Intl.DateTimeFormat("es-ES",{day:"2-digit",month:"short"}).format(new Date())}</span></div>
+      <div class="home-progress-row"><div class="home-progress-number">${p}<small>%</small></div><div class="home-progress-copy"><strong>Equipo preparado</strong><span>${prepared} de ${gear.length} artículos marcados</span></div><button class="home-arrow" data-view="gear" aria-label="Abrir inventario">↗</button></div>
+      <div class="home-progress-track"><span style="width:${p}%"></span></div>
+      <div class="home-mini-stats"><div><span>PESO INVENTARIO</span><strong>${formatWeight(totalWeight)}</strong></div><div><span>ARTÍCULOS</span><strong>${gear.length}</strong></div><div><span>PREPARADOS</span><strong>${prepared}</strong></div></div>
+    </section>
+    <section class="home-shortcuts"><div class="home-section-heading"><div><span class="home-eyebrow dark">ACCESO RÁPIDO</span><h2>Explora tu kit</h2></div><span class="home-index">01 — 04</span></div>
+      <div class="home-feature-grid">
+        <button class="home-feature home-feature-inventory" data-view="gear"><span class="home-feature-index">01 / EQUIPO</span><span class="home-feature-icon">↗</span><strong>Inventario</strong><small>Controla tu material y su peso</small></button>
+        <button class="home-feature home-feature-guides" data-view="guides"><span class="home-feature-index">02 / CONOCIMIENTO</span><span class="home-feature-icon">↗</span><strong>Guías de campo</strong><small>Aprende técnicas y consulta consejos</small></button>
+        <button class="home-feature home-feature-map" data-view="map"><span class="home-feature-index">03 / ORIENTACIÓN</span><span class="home-feature-icon">↗</span><strong>Mapa</strong><small>Localiza lugares y coordenadas</small></button>
+        <button class="home-feature home-feature-diary" data-view="diary"><span class="home-feature-index">04 / MEMORIA</span><span class="home-feature-icon">↗</span><strong>Diario</strong><small>Guarda tus salidas y recuerdos</small></button>
+      </div>
+    </section>
+    <section class="home-last-trip"><div><span class="home-eyebrow dark">BITÁCORA</span><h2>${latest?"Tu última aventura":"Empieza tu diario"}</h2><p>${latest?escapeHTML(latest.title)+" · "+formatDate(latest.date):"Registra lugares, fotografías y detalles de tus rutas."}</p></div><button class="secondary" data-view="diary">${latest?"Ver diario":"Crear entrada"} ↗</button></section>
+    <p class="data-note">Tus datos se guardan en este dispositivo. Borrar los datos del navegador puede provocar su pérdida.</p>`;
     document.querySelector("#editHome").onclick=openHomeSettings;
+    app.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>navigate(b.dataset.view));
   }
   function bindHomeSettings(){
     document.querySelector("#homeForm").addEventListener("submit",async e=>{
@@ -180,7 +201,7 @@
   function renderGear(){
     const total=gear.reduce((n,g)=>n+g.weight*g.quantity,0);
     const prepared=gear.filter(g=>g.prepared).reduce((n,g)=>n+g.weight*g.quantity,0);
-    app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 02</div><h1>Mi mochila</h1></div><button class="primary" id="addGear">+ Añadir</button></div>
+    app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 02</div><h1>Inventario</h1></div><button class="primary" id="addGear">+ Añadir</button></div>
       <div class="stats"><div class="stat"><span>Peso total</span><strong>${formatWeight(total)}</strong></div><div class="stat"><span>Preparado</span><strong>${formatWeight(prepared)}</strong></div><div class="stat"><span>Preparación</span><strong>${pct()}%</strong></div></div>
       <div class="filters">${["Todos",...CATEGORIES].map(c=>`<button class="${gearFilter===c?"active":""}" data-filter="${c}">${c}</button>`).join("")}</div>
       <div class="gear-list">${gear.filter(g=>gearFilter==="Todos"||g.category===gearFilter).map(g=>`<div class="gear-row"><input type="checkbox" data-prepare="${g.id}" ${g.prepared?"checked":""}><div><h3>${escapeHTML(g.name)}</h3><p>${g.category} · ×${g.quantity} · ${formatWeight(g.weight*g.quantity)}</p></div><div class="gear-actions"><button data-edit="${g.id}" aria-label="Editar">Edit</button><button data-delete="${g.id}" aria-label="Eliminar">Del</button></div></div>`).join("")||'<p>No hay objetos en esta categoría.</p>'}</div>`;
@@ -204,7 +225,27 @@
   }
   function renderGuideDetail(){
     const g=guides[currentGuide];
-    app.innerHTML=`<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>${g.ref}</span></div><section class="guide-detail"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><article><div class="section-kicker">${g.ref}</div><h1>${g.title}</h1><p>${g.summary}</p>${g.sections.map(s=>`<section class="guide-topic"><h3>${s[0]}</h3><p>${s[1]}</p>${s[3]?`<div class="step-guide"><h4>Procedimiento paso a paso</h4><ol>${s[3].map(step=>`<li>${step}</li>`).join("")}</ol>${({"Ocho de tope":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-2.png","As de guía":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-1.png","Ballestrinque":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-3.png","Nudo llano":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-4.png"}[s[0]]?`<figure class="knot-figure"><img src="${({"Ocho de tope":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-2.png","As de guía":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-1.png","Ballestrinque":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-3.png","Nudo llano":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-4.png"}[s[0]])}" alt="Secuencia ilustrada del nudo ${s[0]}, NOAA" loading="lazy"><figcaption>Ilustración: NOAA · <a href="https://oceanservice.noaa.gov/education/dyw-tied-up-in-knots.html" target="_blank" rel="noopener">Ver guía original y fuente</a></figcaption></figure><p class="diagram-note">Sigue la secuencia ilustrada y después repite el procedimiento con una cuerda de práctica. Identifica el chicote (extremo libre) y el firme (tramo largo).</p>`:"")}</div>`: ""}<div class="warning">${s[2]}</div></section>`).join("")}<p class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional. Para nudos de carga, escalada o rescate, recibe instrucción presencial cualificada.${g.title==="NUDOS"?`<p class="diagram-note">Referencias para ampliar: <a href="https://www.outdoors.org/resources/amc-outdoors/outdoor-resources/knot-tying/" target="_blank" rel="noopener">Appalachian Mountain Club — nudos de campamento</a> · <a href="https://altongoods.com/blogs/journal/6-tarp-camping-knots-you-need-to-know" target="_blank" rel="noopener">Alton — nudos para tarp</a>.</p>`:""}</p></article></section>`;
+    const knotVisuals={
+      "Nudo corredizo (Slip Knot)":{image:"https://www.animatedknots.com/photos/slip/slipR6.jpg",url:"https://www.animatedknots.com/slip-knot",source:"Animated Knots by Grog"},
+      "Nudo tensor (Taut-Line Hitch)":{image:"https://www.animatedknots.com/photos/midshipmans/midshipmansR10.jpg",url:"https://www.animatedknots.com/midshipmans-hitch-knot",source:"Animated Knots by Grog · Midshipman's Hitch"},
+      "Vuelta de camionero (Trucker's Hitch)":{image:"https://www.animatedknots.com/photos/truckers/truckersR11.jpg",url:"https://www.animatedknots.com/truckers-hitch-knot",source:"Animated Knots by Grog"},
+      "Nudo prusik":{image:"https://www.animatedknots.com/photos/prusik/prusikR8.jpg",url:"https://www.animatedknots.com/Prusik-knot",source:"Animated Knots by Grog"},
+      "Nudo de alondra (Lark's Head)":{image:"https://www.animatedknots.com/photos/cow/cowR6.jpg",url:"https://www.animatedknots.com/cow-hitch-knot-end-method",source:"Animated Knots by Grog · Cow Hitch / Lark's Head"},
+      "Vuelta de escota (Sheet Bend)":{image:"https://www.animatedknots.com/photos/sheetbend/sheetbendR6.jpg",url:"https://www.animatedknots.com/sheet-bend-knot",source:"Animated Knots by Grog"},
+      "Nudo Farrimond":{image:"https://www.animatedknots.com/photos/farrimond/farrimondR8.jpg",url:"https://www.animatedknots.com/farrimond-friction-hitch-knot",source:"Animated Knots by Grog"}
+    };
+    const originalVisuals={
+      "Ocho de tope":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-2.png",
+      "As de guía":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-1.png",
+      "Ballestrinque":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-3.png",
+      "Nudo llano":"https://oceanservice.noaa.gov/education/discover-your-world/how-to-tie-it-4.png"
+    };
+    app.innerHTML=`<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>${g.ref}</span></div><section class="guide-detail"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><article><div class="section-kicker">${g.ref}</div><h1>${g.title}</h1><p>${g.summary}</p>${g.sections.map(s=>{
+      const visual=knotVisuals[s[0]];
+      const original=originalVisuals[s[0]];
+      return `<section class="guide-topic"><h3>${s[0]}</h3><p>${s[1]}</p>${s[3]?`<div class="step-guide"><h4>Procedimiento paso a paso</h4><ol>${s[3].map(step=>`<li>${step}</li>`).join("")}</ol>
+      ${visual?`<figure class="knot-figure knot-new-figure"><img src="${visual.image}" alt="Fotografía del nudo ${s[0]} terminado" loading="lazy"><figcaption>${visual.source} · Imagen del nudo terminado.</figcaption><a class="knot-animation-link" href="${visual.url}" target="_blank" rel="noopener">Ver secuencia animada paso a paso ↗</a></figure>`:original?`<figure class="knot-figure"><img src="${original}" alt="Secuencia ilustrada del nudo ${s[0]}, NOAA" loading="lazy"><figcaption>Ilustración: NOAA · <a href="https://oceanservice.noaa.gov/education/dyw-tied-up-in-knots.html" target="_blank" rel="noopener">Ver guía original</a></figcaption></figure>`:s[0]==="Amarre de piedra (Stone / Pebble Hitch)"?`<div class="knot-reference-note">Este amarre tiene variantes y no he encontrado una secuencia gráfica fiable y normalizada. Practícalo primero con poca tensión y comprueba que no daña la lona.</div>`:""}${visual||original?`<p class="diagram-note">La imagen muestra el montaje terminado. Para ver la formación de cada vuelta, abre la secuencia animada enlazada.</p>`:""}</div>`:""}<div class="warning">${s[2]}</div></section>`;
+    }).join("")}<div class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional. Para nudos de carga, escalada o rescate, recibe instrucción presencial cualificada.</div>${g.title==="NUDOS"?`<p class="diagram-note">Referencias: <a href="https://www.animatedknots.com/scouting-knots" target="_blank" rel="noopener">Animated Knots — nudos de campamento</a> · <a href="https://www.outdoors.org/resources/amc-outdoors/outdoor-resources/knot-tying/" target="_blank" rel="noopener">Appalachian Mountain Club</a>.</p>`:""}</article></section>`;
     document.querySelector("#guideBack").onclick=()=>{currentGuide=null;renderGuides();};
   }
 
