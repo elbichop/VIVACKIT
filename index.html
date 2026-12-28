@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#29382C">
+  <meta name="description" content="Cuaderno de campo para preparar vivacs y actividades al aire libre.">
+  <title>VIVAC KIT — Field Notes</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" data-view="home" aria-label="Ir al inicio">
+        <span class="brand-mark">VK</span>
+        <span><strong>VIVAC KIT</strong><small>FIELD EQUIPMENT &amp; OUTDOOR NOTES</small></span>
+      </button>
+      <button class="emergency" id="emergencyBtn" aria-label="Emergencias">112</button>
+    </header>
+
+    <main id="app" tabindex="-1"></main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button data-view="home" class="active"><span>01</span><small>Inicio</small></button>
+      <button data-view="gear"><span>02</span><small>Mochila</small></button>
+      <button data-view="guides"><span>03</span><small>Guías</small></button>
+      <button data-view="prepare"><span>04</span><small>Vivac</small></button>
+      <button data-view="diary"><span>05</span><small>Diario</small></button>
+    </nav>
+  </div>
+
+  <dialog id="itemDialog">
+    <form id="itemForm" method="dialog">
+      <header class="dialog-header"><h2 id="itemDialogTitle">Añadir material</h2><button type="button" class="icon-btn" data-close-dialog>×</button></header>
+      <input type="hidden" name="id">
+      <label>Nombre<input name="name" required maxlength="80" placeholder="Ej. Saco de dormir"></label>
+      <label>Categoría<select name="category" id="itemCategory"></select></label>
+      <div class="form-row">
+        <label>Cantidad<input name="quantity" type="number" min="1" value="1" required></label>
+        <label>Peso unitario (g)<input name="weight" type="number" min="0" value="0" required></label>
+      </div>
+      <label>Observaciones<textarea name="notes" rows="3" maxlength="300" placeholder="Notas opcionales"></textarea></label>
+      <button class="primary full" type="submit">Guardar objeto</button>
+    </form>
+  </dialog>
+
+  <dialog id="tripDialog">
+    <form id="tripForm" method="dialog">
+      <header class="dialog-header"><h2 id="tripDialogTitle">Nueva aventura</h2><button type="button" class="icon-btn" data-close-dialog>×</button></header>
+      <input type="hidden" name="id">
+      <label>Título de la aventura<input name="title" required maxlength="100"></label>
+      <div class="form-row">
+        <label>Fecha<input name="date" type="date" required></label>
+        <label>Duración<input name="duration" maxlength="40" placeholder="Ej. 2 días"></label>
+      </div>
+      <label>Lugar<input name="place" maxlength="100" placeholder="Zona o refugio"></label>
+      <label>Descripción<textarea name="description" rows="4" maxlength="2000"></textarea></label>
+      <label>Observaciones<textarea name="observations" rows="3" maxlength="1000"></textarea></label>
+      <label>Material utilizado<input name="gear" maxlength="300" placeholder="Sepáralo por comas"></label>
+      <label>Fotografías<input name="photos" type="file" accept="image/*" multiple></label>
+      <button class="primary full" type="submit">Guardar aventura</button>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog"><div id="detailContent"></div></dialog>
+  <script src="app.js" defer></script>
+</body>
+</html>

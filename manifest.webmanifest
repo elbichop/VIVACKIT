@@ -1,0 +1,13 @@
+{
+  "name": "VIVAC KIT",
+  "short_name": "Vivac",
+  "description": "Cuaderno de campo para vivacs y actividades al aire libre",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E5E0D0",
+  "theme_color": "#29382C",
+  "icons": [
+    {"src":"icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
