@@ -829,3 +829,101 @@ form label{color:#c5d0c3!important;font:600 10px var(--sans)!important}
  .home-reference .home-feature{min-height:145px!important;height:145px!important;padding:14px!important}
  .home-reference .home-edit{top:15px!important;right:15px!important;width:42px!important;height:42px!important}
 }
+
+
+/* HOME final polish: compact header, centered icon medallions, fully matte surfaces */
+.home-reference{
+  background:#090b0a!important;
+  color:#eee!important;
+}
+.app-shell:has(.home-reference),
+.app-shell:has(.home-reference) main{
+  background:#090b0a!important;
+}
+.home-reference .home-hero{
+  height:clamp(176px,25vh,220px)!important;
+  min-height:176px!important;
+  background:#090b0a!important;
+  box-shadow:none!important;
+}
+.home-reference .home-hero>img{
+  filter:grayscale(.16) saturate(.58) brightness(.7)!important;
+}
+.home-reference .home-hero-shade{
+  background:linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.43) 52%,rgba(0,0,0,.15)),linear-gradient(0deg,rgba(0,0,0,.42),transparent 62%)!important;
+}
+.home-reference .home-brand-lockup{bottom:22px!important}
+.home-reference .home-mountain-mark{width:98px!important;height:52px!important}
+.home-reference .home-brand-name{font-size:clamp(31px,6.2vw,40px)!important}
+.home-reference .home-tagline{margin-top:7px!important;letter-spacing:.18em!important}
+.home-reference .home-feature{
+  align-items:center!important;
+  height:138px!important;
+  min-height:138px!important;
+  padding:13px 15px!important;
+  background-color:#171a18!important;
+  border:1px solid #3c403d!important;
+  box-shadow:none!important;
+}
+.home-reference .home-feature:before{
+  background:linear-gradient(90deg,rgba(0,0,0,.76),rgba(0,0,0,.42) 58%,rgba(0,0,0,.3))!important;
+  box-shadow:none!important;
+}
+.home-reference .home-feature-icon{
+  position:relative!important;
+  z-index:2!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 58px!important;
+  width:58px!important;
+  height:58px!important;
+  margin:0!important;
+  border:1px solid rgba(235,238,232,.28)!important;
+  border-radius:50%!important;
+  background:#080a09!important;
+  color:#aab78e!important;
+  font:34px/1 Georgia,serif!important;
+  box-shadow:none!important;
+}
+.home-reference .home-feature-copy{
+  align-self:center!important;
+  padding:0!important;
+}
+.home-reference .home-feature-arrow{
+  flex:0 0 34px!important;
+  width:34px!important;
+  height:34px!important;
+  margin:0 0 0 auto!important;
+  background:#080a09!important;
+  border:1px solid #515652!important;
+  box-shadow:none!important;
+}
+.home-reference .home-edit{
+  top:15px!important;
+  right:15px!important;
+  background:#090b0a!important;
+  border:1px solid #666b66!important;
+  box-shadow:none!important;
+}
+.home-reference .home-edit svg{stroke:#e6e8e2!important}
+.home-reference .home-brand-name em{color:#aab78e!important}
+.home-reference .home-backup-details{color:#a7aaa4!important}
+.home-reference .home-backup-details summary{color:#a7aaa4!important}
+.app-shell:has(.home-reference) .bottom-nav{
+  background:#090b0a!important;
+  border-top:1px solid #343835!important;
+  box-shadow:none!important;
+}
+.app-shell:has(.home-reference) .bottom-nav button.active{
+  color:#aab78e!important;
+}
+.app-shell:has(.home-reference) .bottom-nav button.active:before{
+  background:#aab78e!important;
+  box-shadow:none!important;
+}
+@media(max-width:390px){
+  .home-reference .home-hero{height:176px!important;min-height:176px!important}
+  .home-reference .home-feature{height:132px!important;min-height:132px!important;padding:12px!important}
+  .home-reference .home-feature-icon{flex-basis:52px!important;width:52px!important;height:52px!important;font-size:30px!important}
+}
