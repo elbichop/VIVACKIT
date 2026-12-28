@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v21-matte-global";
+const CACHE = "vivac-kit-v22-inventory-mobile";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
