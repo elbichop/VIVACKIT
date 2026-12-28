@@ -66,12 +66,6 @@
   </dialog>
 
   <dialog id="homeDialog"><form id="homeForm" method="dialog"><header class="dialog-header"><h2>Editar portada</h2><button type="button" class="icon-btn" data-close-dialog>×</button></header><label>Título<input name="title" maxlength="90" required></label><label>Texto secundario<input name="subtitle" maxlength="140"></label><label>Cambiar fotografía<input name="imageFile" type="file" accept="image/*"></label><p class="form-hint">La fotografía se ajusta para ocupar menos espacio y se guarda en este dispositivo.</p><button class="primary full" type="submit">Guardar portada</button></form></dialog>
-  <dialog id="plannerDialog"><form id="plannerForm" method="dialog"><header class="dialog-header"><h2>Preparar una salida</h2><button type="button" class="icon-btn" data-close-dialog>×</button></header>
-    <label>Tipo de actividad<select name="activity"><option value="vivac">Vivac / pernocta</option><option value="senderismo">Senderismo de un día</option><option value="trekking">Travesía de varios días</option><option value="camping">Camping ligero</option></select></label>
-    <div class="form-row"><label>Duración<select name="days"><option value="1">1 día</option><option value="2">2 días</option><option value="3">3 días</option><option value="4">4 días o más</option></select></label><label>Época<select name="season"><option value="templado">Templada</option><option value="calor">Calor</option><option value="frio">Frío</option><option value="lluvia">Lluvia prevista</option></select></label></div>
-    <label>Participantes<input name="people" type="number" min="1" max="20" value="1"></label>
-    <button class="primary full" type="button" id="buildPlan">Generar checklist</button><div id="plannerResults" class="planner-results"></div>
-  </form></dialog>
   <dialog id="detailDialog"><div id="detailContent"></div></dialog>
   <script src="app.js" defer></script>
 </body>
