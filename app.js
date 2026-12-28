@@ -163,7 +163,7 @@
     const prepared=gear.filter(g=>g.prepared).length;
     const totalWeight=gear.reduce((n,g)=>n+(Number(g.weight)||0)*(Number(g.quantity)||1),0);
     const latest=entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
-    app.innerHTML=`<section class="home-hero">
+    app.innerHTML=`<section class="screen-shell home-screen"><div class="screen-code home-code">VK / FIELD OPERATIONS <span>01 — BASE CAMP</span></div><section class="home-hero">
       <img src="${escapeAttr(homeSettings.image)}" alt="Paisaje de montaña para la portada" onerror="this.style.opacity=.12">
       <div class="home-hero-shade"></div>
       <div class="home-hero-top"><span class="home-live"><i></i> CUADERNO DE CAMPO</span><button class="home-edit" id="editHome" aria-label="Editar portada">Editar</button></div>
@@ -185,7 +185,7 @@
     </section>
     <section class="home-last-trip"><div><span class="home-eyebrow dark">BITÁCORA</span><h2>${latest?"Tu última aventura":"Empieza tu diario"}</h2><p>${latest?escapeHTML(latest.title)+" · "+formatDate(latest.date):"Registra lugares, fotografías y detalles de tus rutas."}</p></div><button class="secondary" data-view="diary">${latest?"Ver diario":"Crear entrada"} ↗</button></section>
     <section class="backup-panel"><div><span class="home-eyebrow dark">TUS DATOS</span><h2>Cuaderno personal</h2><p>Guarda una copia de inventario, diario, portada y puntos del mapa para trasladarla o recuperarla.</p></div><div class="backup-actions"><button class="secondary" id="exportBackup">Exportar copia</button><label class="secondary backup-import">Importar copia<input id="importBackup" type="file" accept="application/json,.json"></label></div></section>
-    <p class="data-note">Los datos se guardan en este dispositivo. Exporta una copia periódicamente: borrar los datos del navegador puede provocar su pérdida. Las fotografías pueden hacer que el archivo de copia sea grande.</p>`;
+    <p class="data-note">Los datos se guardan en este dispositivo. Exporta una copia periódicamente: borrar los datos del navegador puede provocar su pérdida. Las fotografías pueden hacer que el archivo de copia sea grande.</p></section>`;
     document.querySelector("#editHome").onclick=openHomeSettings;
     document.querySelector("#exportBackup").onclick=exportBackup;
     document.querySelector("#importBackup").onchange=importBackup;
@@ -296,19 +296,19 @@
     const routeKm=route.slice(1).reduce((sum,p,i)=>sum+haversine(route[i],p),0);
     const ascent=route.slice(1).reduce((sum,p,i)=>sum+(Number.isFinite(p.ele)&&Number.isFinite(route[i].ele)?Math.max(0,p.ele-route[i].ele):0),0);
     const descent=route.slice(1).reduce((sum,p,i)=>sum+(Number.isFinite(p.ele)&&Number.isFinite(route[i].ele)?Math.max(0,route[i].ele-p.ele):0),0);
-    app.innerHTML="<div class=\"page-heading\"><div><div class=\"section-kicker\">FIELD NOTES / 04</div><h1>Mapa sin conexión</h1></div></div>"+
-      "<section class=\"map-tools\"><p>Importa un archivo GPX guardado en tu móvil. La ruta y sus puntos se conservarán en este dispositivo y podrás verlos sin cobertura.</p>"+
+    app.innerHTML="<section class=\"screen-shell map-screen\"><header class=\"screen-masthead\"><div class=\"screen-code\">VK / NAVIGATION CONSOLE <span>04 — POSITION</span></div><div class=\"page-heading\"><div><div class=\"section-kicker\">MÓDULO 04 / ORIENTACIÓN Y TRACKS</div><h1>Mapa local</h1><p class=\"screen-deck\">Importación de rutas y registro de puntos de referencia.</p></div></div></header><div class=\"map-layout\">"+
+      "<section class=\"map-tools\"><div class=\"screen-block-label\">01 / HERRAMIENTAS DE POSICIÓN</div><p>Importa un archivo GPX guardado en tu móvil. La ruta y sus puntos se conservarán en este dispositivo y podrás verlos sin cobertura.</p>"+
       "<label>Importar ruta GPX<input id=\"gpxFile\" type=\"file\" accept=\".gpx,application/gpx+xml,text/xml\"></label>"+
       "<div class=\"form-row\"><label>Latitud<input id=\"mapLat\" type=\"number\" step=\"any\" placeholder=\"37.0000\"></label><label>Longitud<input id=\"mapLon\" type=\"number\" step=\"any\" placeholder=\"-5.0000\"></label></div>"+
       "<div class=\"map-action-row\"><button class=\"secondary\" id=\"locateMe\">Mi posición</button><button class=\"primary\" id=\"saveWaypoint\">Guardar punto</button></div></section>"+
-      "<div class=\"offline-map-board\"><div class=\"offline-map-heading\"><span>MAPA LOCAL / GPX</span><span>"+route.length+" PUNTOS</span></div>"+
+      "</section><section class=\"offline-map-board\"><div class=\"offline-map-heading\"><span>MAPA LOCAL / GPX</span><span>"+route.length+" PUNTOS</span></div>"+
       "<svg class=\"offline-map-svg\" viewBox=\"0 0 600 360\" role=\"img\" aria-label=\"Trazado GPX almacenado localmente\"><defs><pattern id=\"offlineGrid\" width=\"30\" height=\"30\" patternUnits=\"userSpaceOnUse\"><path d=\"M30 0H0V30\" fill=\"none\" stroke=\"#c9c4b5\" stroke-width=\".8\"/></pattern></defs><rect width=\"600\" height=\"360\" fill=\"#e9e7dc\"/><rect width=\"600\" height=\"360\" fill=\"url(#offlineGrid)\"/>"+
       (routeD?"<path d=\""+routeD+"\" fill=\"none\" stroke=\"#52684a\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>":"<text x=\"300\" y=\"165\" text-anchor=\"middle\" fill=\"#697365\" font-size=\"15\">Importa un GPX para ver tu ruta</text>")+
       waypoints.map(p=>"<g><circle cx=\""+px(p.lon)+"\" cy=\""+py(p.lat)+"\" r=\"8\" fill=\"#a45b3e\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\""+(px(p.lon)+11)+"\" y=\""+(py(p.lat)-10)+"\" fill=\"#29382c\" font-size=\"11\">"+escapeHTML(p.name||"Punto")+"</text></g>").join("")+"</svg>"+
       "<div class=\"map-route-stats\"><div><span>DISTANCIA</span><strong>"+routeKm.toFixed(2)+" km</strong></div><div><span>DESNIVEL +</span><strong>"+Math.round(ascent)+" m</strong></div><div><span>DESNIVEL −</span><strong>"+Math.round(descent)+" m</strong></div></div>"+
       "<p class=\"map-credit\">"+(saved.name?"Ruta: "+escapeHTML(saved.name):"No hay ruta cargada")+" · "+waypoints.length+" puntos guardados</p></div>"+
       "<button class=\"secondary full\" id=\"clearOfflineMap\">Borrar datos del mapa</button>"+
-      "<div class=\"warning\">Este visor dibuja tracks y waypoints GPX sobre una cuadrícula, no cartografía topográfica. No muestra caminos, curvas de nivel ni obstáculos. Lleva un mapa topográfico offline fiable y brújula; no dependas solo del teléfono.</div>";
+      "<div class=\"warning\">Este visor dibuja tracks y waypoints GPX sobre una cuadrícula, no cartografía topográfica. No muestra caminos, curvas de nivel ni obstáculos. Lleva un mapa topográfico offline fiable y brújula; no dependas solo del teléfono.</div></div></section>";
     document.querySelector("#gpxFile").onchange=async e=>{
       const file=e.target.files[0];if(!file)return;
       try{const xml=new DOMParser().parseFromString(await file.text(),"application/xml");if(xml.querySelector("parsererror"))throw new Error("Archivo GPX no válido");
