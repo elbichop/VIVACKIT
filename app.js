@@ -159,33 +159,20 @@
   function formatWeight(g){ return g>=1000?(g/1000).toFixed(2)+" kg":g+" g"; }
 
   function renderHome(){
-    const p=pct();
-    const prepared=gear.filter(g=>g.prepared).length;
-    const totalWeight=gear.reduce((n,g)=>n+(Number(g.weight)||0)*(Number(g.quantity)||1),0);
     const latest=entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
-    app.innerHTML=`<section class="screen-shell home-screen"><div class="screen-code home-code">VK / FIELD OPERATIONS <span>01 — BASE CAMP</span></div><section class="home-hero">
-      <img src="${escapeAttr(homeSettings.image)}" alt="Paisaje de montaña para la portada" onerror="this.style.opacity=.12">
-      <div class="home-hero-shade"></div>
-      <div class="home-hero-top"><span class="home-live"><i></i> CUADERNO DE CAMPO</span><button class="home-edit" id="editHome" aria-label="Editar portada">Editar</button></div>
-      <div class="home-hero-copy"><span class="home-eyebrow">VIVAC KIT / OUTDOOR JOURNAL</span><h1>${escapeHTML(homeSettings.title)}</h1><p>${escapeHTML(homeSettings.subtitle)}</p></div>
+    const brandTitle=homeSettings.title==="VIVAC KIT"?"VIVAC <em>KIT</em>":escapeHTML(homeSettings.title);
+    const lastDate=latest?formatDate(latest.date):"Sin registros";
+    const distance=latest&&Number(latest.distance)>0?Number(latest.distance).toLocaleString("es-ES",{maximumFractionDigits:1})+" km":"—";
+    const ascent=latest&&Number(latest.ascent)>0?Math.round(Number(latest.ascent)).toLocaleString("es-ES")+" m":"—";
+    app.innerHTML = '<section class="home-screen home-reference"><section class="home-hero"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=85" alt="Cumbres de montaña entre bosques"><div class="home-hero-shade"></div><div class="home-hero-top"><div class="home-brand-lockup"><svg class="home-mountain-mark" viewBox="0 0 150 82" aria-hidden="true"><path d="M5 70 48 14l16 22 13-16 68 50-37-23-14 12-18-20-15 19-16-13z" fill="none" stroke="currentColor" stroke-width="5"/><path d="m31 70 18-25 12 14 15-22 15 18 11-13 22 28" fill="none" stroke="currentColor" stroke-width="4"/></svg><div class="home-brand-name">' + brandTitle + '</div><div class="home-tagline">EXPLORA <i>•</i> PLANIFICA <i>•</i> DISFRUTA</div></div><button class="home-edit" id="editHome" aria-label="Ajustes de portada">⚙</button></div></section>
+    <section class="home-feature-grid" aria-label="Secciones principales">
+      <button class="home-feature home-feature-inventory" data-view="gear"><span class="home-feature-icon">♧</span><span class="home-feature-copy"><strong>Inventario</strong><small>Tu equipo, siempre listo</small></span><span class="home-feature-arrow">›</span></button>
+      <button class="home-feature home-feature-guides" data-view="guides"><span class="home-feature-icon">⌁</span><span class="home-feature-copy"><strong>Guías</strong><small>Aprende y domina</small></span><span class="home-feature-arrow">›</span></button>
+      <button class="home-feature home-feature-map" data-view="map"><span class="home-feature-icon">⌖</span><span class="home-feature-copy"><strong>Mapa</strong><small>Navega sin límites</small></span><span class="home-feature-arrow">›</span></button>
+      <button class="home-feature home-feature-diary" data-view="diary"><span class="home-feature-icon">▤</span><span class="home-feature-copy"><strong>Diario</strong><small>Tus aventuras, en orden</small></span><span class="home-feature-arrow">›</span></button>
     </section>
-    <section class="home-overview">
-      <div class="home-overview-heading"><div><span class="home-eyebrow dark">TU EQUIPO</span><h2>Todo listo para salir</h2></div><span class="home-date">${new Intl.DateTimeFormat("es-ES",{day:"2-digit",month:"short"}).format(new Date())}</span></div>
-      <div class="home-progress-row"><div class="home-progress-number">${p}<small>%</small></div><div class="home-progress-copy"><strong>Equipo preparado</strong><span>${prepared} de ${gear.length} artículos marcados</span></div><button class="home-arrow" data-view="gear" aria-label="Abrir inventario">↗</button></div>
-      <div class="home-progress-track"><span style="width:${p}%"></span></div>
-      <div class="home-mini-stats"><div><span>PESO INVENTARIO</span><strong>${formatWeight(totalWeight)}</strong></div><div><span>ARTÍCULOS</span><strong>${gear.length}</strong></div><div><span>PREPARADOS</span><strong>${prepared}</strong></div></div>
-    </section>
-    <section class="home-shortcuts"><div class="home-section-heading"><div><span class="home-eyebrow dark">ACCESO RÁPIDO</span><h2>Explora tu kit</h2></div><span class="home-index">01 — 04</span></div>
-      <div class="home-feature-grid">
-        <button class="home-feature home-feature-inventory" data-view="gear"><span class="home-feature-index">01 / EQUIPO</span><span class="home-feature-icon">↗</span><strong>Inventario</strong><small>Controla tu material y su peso</small></button>
-        <button class="home-feature home-feature-guides" data-view="guides"><span class="home-feature-index">02 / CONOCIMIENTO</span><span class="home-feature-icon">↗</span><strong>Guías de campo</strong><small>Aprende técnicas y consulta consejos</small></button>
-        <button class="home-feature home-feature-map" data-view="map"><span class="home-feature-index">03 / ORIENTACIÓN</span><span class="home-feature-icon">↗</span><strong>Mapa</strong><small>Localiza lugares y coordenadas</small></button>
-        <button class="home-feature home-feature-diary" data-view="diary"><span class="home-feature-index">04 / MEMORIA</span><span class="home-feature-icon">↗</span><strong>Diario</strong><small>Guarda tus salidas y recuerdos</small></button>
-      </div>
-    </section>
-    <section class="home-last-trip"><div><span class="home-eyebrow dark">BITÁCORA</span><h2>${latest?"Tu última aventura":"Empieza tu diario"}</h2><p>${latest?escapeHTML(latest.title)+" · "+formatDate(latest.date):"Registra lugares, fotografías y detalles de tus rutas."}</p></div><button class="secondary" data-view="diary">${latest?"Ver diario":"Crear entrada"} ↗</button></section>
-    <section class="backup-panel"><div><span class="home-eyebrow dark">TUS DATOS</span><h2>Cuaderno personal</h2><p>Guarda una copia de inventario, diario, portada y puntos del mapa para trasladarla o recuperarla.</p></div><div class="backup-actions"><button class="secondary" id="exportBackup">Exportar copia</button><label class="secondary backup-import">Importar copia<input id="importBackup" type="file" accept="application/json,.json"></label></div></section>
-    <p class="data-note">Los datos se guardan en este dispositivo. Exporta una copia periódicamente: borrar los datos del navegador puede provocar su pérdida. Las fotografías pueden hacer que el archivo de copia sea grande.</p></section>`;
+    <section class="home-last-trip"><div class="home-quote"><svg viewBox="0 0 100 58" aria-hidden="true"><path d="M3 51 30 9l12 16 9-12 46 38-25-16-9 10-14-14-10 14-9-9z"/></svg><p>“En la montaña,<br>cada detalle cuenta”</p></div><div class="home-trip-stat"><span class="trip-symbol">♟</span><div><small>Última salida</small><strong>' + lastDate + '</strong></div></div><div class="home-trip-stat"><span class="trip-symbol">⌖</span><div><small>Distancia</small><strong>' + distance + '</strong></div></div><div class="home-trip-stat"><span class="trip-symbol">△</span><div><small>Desnivel +</small><strong>' + ascent + '</strong></div></div></section>
+    <details class="home-backup-details"><summary>Gestión de datos y copias de seguridad</summary><section class="backup-panel"><div><h2>Cuaderno personal</h2><p>Guarda una copia de inventario, diario, portada y puntos del mapa para trasladarla o recuperarla.</p></div><div class="backup-actions"><button class="secondary" id="exportBackup">Exportar copia</button><label class="secondary backup-import">Importar copia<input id="importBackup" type="file" accept="application/json,.json"></label></div></section><p class="data-note">Los datos se guardan en este dispositivo. Borrar los datos del navegador puede provocar su pérdida.</p></details></section>';
     document.querySelector("#editHome").onclick=openHomeSettings;
     document.querySelector("#exportBackup").onclick=exportBackup;
     document.querySelector("#importBackup").onchange=importBackup;
