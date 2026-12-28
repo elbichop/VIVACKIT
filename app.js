@@ -37,9 +37,9 @@
       ,["Lugar de pernocta","Busca terreno estable, drenado y protegido sin dañar vegetación. Evita cauces secos, zonas expuestas y árboles inestables.","Respeta distancias, señales y condiciones locales."]
     ]},
     {title:"NUDOS",ref:"FN-03",image:"https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=70",summary:"Nudos básicos para campamento y organización de cuerdas.",sections:[
-      ["Ocho de tope","Se utiliza como tope para evitar que una cuerda escape por un pasador o sistema compatible. Forma una gaza, pasa el chicote por detrás del firme y vuelve a introducirlo por la gaza siguiendo el recorrido.","Aprende con una cuerda de práctica. No es un sistema de aseguramiento por sí solo.",["Forma una gaza dejando suficiente cabo libre.","Cruza el chicote por detrás del tramo principal.","Pasa el chicote por el interior de la gaza.","Ajusta tirando de ambos lados y comprueba que la figura queda limpia."]],
-      ["As de guía","Forma una gaza fija que suele poder deshacerse después de una carga moderada. La longitud del cabo y el remate dependen del uso y del estándar enseñado.","No lo uses para escalada, rescate ni cargas sobre personas sin formación presencial y sistema certificado.",["Haz una pequeña gaza en el tramo firme.","Pasa el chicote desde abajo por la gaza.","Lleva el chicote por detrás del tramo firme.","Vuelve a introducirlo por la gaza y ajusta sin cruzar los cabos."]],
-      ["Ballestrinque","Nudo rápido para sujetar provisionalmente una cuerda a un poste o elemento adecuado. Puede deslizarse o aflojarse con cargas variables.","No confíes en él como único anclaje ni para cargas humanas.",["Rodea el poste con la cuerda.","Cruza el cabo por encima del primer tramo.","Da una segunda vuelta y pasa el cabo por debajo del cruce.","Ajusta y comprueba deslizamiento antes de usarlo."]],
+      ["Ocho de tope","Nudo de tope para impedir que el extremo pase por una abertura compatible. El chicote dibuja un recorrido en forma de ocho alrededor del firme.","No es un nudo de encordamiento ni un sistema de aseguramiento. No lo uses para detener caídas o sostener personas.",["Forma una gaza cruzando el chicote por delante del firme.","Rodea el firme con el chicote, pasando por detrás.","Introduce el chicote por la primera gaza, desde el lado por el que se ha formado el cruce.","Ajusta poco a poco y comprueba que queda una figura clara de ocho."]],
+      ["As de guía","Forma una gaza fija alrededor de un objeto o en el extremo de una cuerda. Es importante vestir el nudo y dejar un chicote suficiente.","Puede aflojarse o volcar si está mal vestido o sometido a cargas variables. No lo uses en escalada, rescate ni para sostener personas.",["Forma una pequeña gaza en el firme, dejando el chicote libre.","Pasa el chicote por la gaza desde abajo hacia arriba.","Lleva el chicote por detrás del firme y rodea ese tramo.","Vuelve a pasar el chicote hacia abajo por la misma gaza y ajusta sujetando la gaza."]],
+      ["Ballestrinque","Amarre rápido para fijar provisionalmente una cuerda a un poste. Su comportamiento depende del material, la superficie y la dirección de la carga.","Puede deslizarse o aflojarse; no es un anclaje de seguridad ni debe soportar personas.",["Da una vuelta completa alrededor del poste.","Cruza la cuerda por encima del primer tramo para formar una X.","Da otra vuelta y lleva el chicote por debajo del cruce central.","Ajusta las dos vueltas y comprueba que no se desplaza."]],
       ["Nudo llano","Une dos cabos de diámetro y material similares en usos ligeros, por ejemplo cerrar un paquete. No es apropiado para unir cuerdas de seguridad.","Puede volcarse con materiales o diámetros distintos. No lo uses en escalada, rescate ni cargas críticas.",["Cruza el cabo derecho sobre el izquierdo y pasa por debajo.","Cruza ahora el cabo izquierdo sobre el derecho.","Pasa por debajo en sentido contrario al primer cruce.","Ajusta dejando los dos chicotes paralelos al firme."]],
       ["Tensión y cuidado de cuerdas","Para tensar un toldo ligero, utiliza sistemas comerciales adecuados o aprende un tensor con supervisión. Revisa abrasión, cortes y compatibilidad del material.","No ancles a árboles jóvenes, ramas muertas, señales ni elementos frágiles.",["Elige un punto de anclaje permitido y estable.","Comprueba cuerda, diámetro y carga admisible del fabricante.","Practica el sistema de tensión en el suelo, sin personas debajo.","Revisa estabilidad y afloja si cambia el viento o la carga."]]
     ]},
@@ -194,9 +194,44 @@
     app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 03</div><h1>Guías de campo</h1></div></div><div class="guide-grid">${guides.map((g,i)=>`<button class="guide-card" data-guide="${i}"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><div><span>${g.ref}</span><h2>${g.title}</h2><p>${g.summary}</p></div></button>`).join("")}</div>`;
     app.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>{currentGuide=Number(b.dataset.guide);renderGuides();});
   }
+  function knotDiagram(name,step){
+    const key=name.toLowerCase();
+    const diagrams={
+      "ocho de tope":[
+        '<path d="M12 30 H43 C65 30 65 9 84 9 C104 9 108 31 88 37 L65 48" />',
+        '<path d="M12 30 H42 C66 30 67 8 86 9 C106 10 108 31 88 38 L69 48 C57 55 48 46 54 36" />',
+        '<path d="M12 30 H42 C66 30 67 8 86 9 C106 10 108 31 88 38 L69 48 C57 55 48 46 54 36 C60 25 72 26 78 35" />',
+        '<path d="M12 30 H43 C62 30 66 10 84 10 C101 10 107 29 92 38 C78 47 67 52 59 43 C51 35 58 26 69 27 C80 28 83 39 74 44" />'
+      ],
+      "as de guía":[
+        '<path d="M12 18 H45 C68 18 70 48 49 48 C30 48 29 26 46 26" />',
+        '<path d="M12 18 H45 C68 18 70 48 49 48 C30 48 29 26 46 26 L66 26" />',
+        '<path d="M12 18 H45 C68 18 70 48 49 48 C30 48 29 26 46 26 L66 26 C82 26 91 17 104 17" />',
+        '<path d="M12 18 H45 C68 18 70 48 49 48 C30 48 29 26 46 26 L66 26 C82 26 91 17 104 17 L104 38 C91 38 81 30 66 30" />'
+      ],
+      "ballestrinque":[
+        '<path d="M12 16 H108 M12 48 H108" stroke-dasharray="3 4"/><path d="M18 18 C40 18 42 46 62 46 C83 46 83 18 104 18" />',
+        '<path d="M12 16 H108 M12 48 H108" stroke-dasharray="3 4"/><path d="M18 18 C40 18 42 46 62 46 C83 46 83 18 104 18 L104 45" />',
+        '<path d="M12 16 H108 M12 48 H108" stroke-dasharray="3 4"/><path d="M18 18 C40 18 42 46 62 46 C83 46 83 18 104 18 C84 18 82 46 62 46" />',
+        '<path d="M12 16 H108 M12 48 H108" stroke-dasharray="3 4"/><path d="M18 18 C40 18 42 46 62 46 C83 46 83 18 104 18 M62 46 C82 46 84 18 104 18" />'
+      ],
+      "nudo llano":[
+        '<path d="M12 18 L108 46" /><path d="M12 46 L108 18" stroke="#A18E6B"/>',
+        '<path d="M12 18 C42 18 42 46 66 46 L108 46" /><path d="M12 46 L48 46 C70 46 70 18 108 18" stroke="#A18E6B"/>',
+        '<path d="M12 18 C42 18 42 46 66 46 L108 46" /><path d="M12 46 L48 46 C70 46 70 18 108 18" stroke="#A18E6B"/><path d="M48 46 C57 36 57 28 48 18" stroke-dasharray="3 3"/>',
+        '<path d="M12 18 C40 18 45 34 60 34 C75 34 80 46 108 46" /><path d="M12 46 C40 46 45 30 60 30 C75 30 80 18 108 18" stroke="#A18E6B"/>'
+      ]
+    };
+    const paths=diagrams[key];
+    if(!paths) return '<svg viewBox="0 0 120 62" role="img" aria-label="Paso de revisión"><path d="M12 31 H108" stroke="#53664A" stroke-width="6" stroke-linecap="round"/><path d="M25 18 V44 M95 18 V44" stroke="#A18E6B" stroke-width="3"/></svg>';
+    const post=key==="ballestrinque"?'<rect x="55" y="5" width="12" height="52" rx="5" fill="#A18E6B" opacity=".38" stroke="#777C6A" stroke-width="1.5"/>':"";
+    const p=paths[Math.min(step,paths.length-1)];
+    return '<svg viewBox="0 0 120 62" role="img" aria-label="'+name+', paso '+(step+1)+'">'+post+'<g fill="none" stroke="#53664A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+p+'</g><circle cx="12" cy="30" r="3" fill="#29382C"/><path d="M103 25 L111 30 L103 35" fill="none" stroke="#A18E6B" stroke-width="2"/></svg>';
+  }
+
   function renderGuideDetail(){
     const g=guides[currentGuide];
-    app.innerHTML=`<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>${g.ref}</span></div><section class="guide-detail"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><article><div class="section-kicker">${g.ref}</div><h1>${g.title}</h1><p>${g.summary}</p>${g.sections.map(s=>`<section class="guide-topic"><h3>${s[0]}</h3><p>${s[1]}</p>${s[3]?`<div class="step-guide"><h4>Procedimiento paso a paso</h4><ol>${s[3].map(step=>`<li>${step}</li>`).join("")}</ol><div class="rope-sequence" aria-label="Esquemas visuales orientativos">${s[3].map((step,n)=>`<div class="rope-step"><svg viewBox="0 0 120 62" role="img" aria-label="Esquema orientativo del paso ${n+1}"><path d="M8 32 C25 6 46 6 60 32 S95 58 112 32" fill="none" stroke="#53664A" stroke-width="5" stroke-linecap="round"/><path d="M8 32 L112 32" fill="none" stroke="#A18E6B" stroke-width="2" stroke-dasharray="4 4"/><circle cx="60" cy="32" r="9" fill="#E5E0D0" stroke="#29382C" stroke-width="2"/><text x="60" y="36" text-anchor="middle" font-size="10" fill="#30362D">${n+1}</text></svg><small>PASO ${String(n+1).padStart(2,"0")}</small></div>`).join("")}</div><p class="diagram-note">Esquema didáctico simplificado: sigue la secuencia escrita y practica con una cuerda sin carga.</p></div>`: ""}<div class="warning">${s[2]}</div></section>`).join("")}<p class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional. Para nudos de carga, escalada o rescate, recibe instrucción presencial cualificada.</p></article></section>`;
+    app.innerHTML=`<div class="page-heading"><button class="secondary" id="guideBack">← Todas</button><span>${g.ref}</span></div><section class="guide-detail"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><article><div class="section-kicker">${g.ref}</div><h1>${g.title}</h1><p>${g.summary}</p>${g.sections.map(s=>`<section class="guide-topic"><h3>${s[0]}</h3><p>${s[1]}</p>${s[3]?`<div class="step-guide"><h4>Procedimiento paso a paso</h4><ol>${s[3].map(step=>`<li>${step}</li>`).join("")}</ol><div class="rope-sequence" aria-label="Secuencia visual específica del nudo">${s[3].map((step,n)=>`<div class="rope-step"><div class="rope-step-head"><span>${String(n+1).padStart(2,"0")}</span><small>${["INICIO","FORMACIÓN","RECORRIDO","AJUSTE"][Math.min(n,3)]}</small></div>${knotDiagram(s[0],n)}</div>`).join("")}</div><p class="diagram-note">Esquemas propios de cada nudo. La cuerda de trabajo aparece en verde; los extremos o cruces auxiliares, en ocre. Practica primero sin carga.</p></div>`: ""}<div class="warning">${s[2]}</div></section>`).join("")}<p class="data-note">Consulta fuentes locales y normativa vigente antes de salir. Esta guía no sustituye formación ni asesoramiento profesional. Para nudos de carga, escalada o rescate, recibe instrucción presencial cualificada.</p></article></section>`;
     document.querySelector("#guideBack").onclick=()=>{currentGuide=null;renderGuides();};
   }
 
