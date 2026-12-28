@@ -26,7 +26,7 @@
       <button data-view="home" class="active"><span>01</span><small>Inicio</small></button>
       <button data-view="gear"><span>02</span><small>Mochila</small></button>
       <button data-view="guides"><span>03</span><small>Guías</small></button>
-      <button data-view="prepare"><span>04</span><small>Vivac</small></button>
+      <button data-view="map"><span>04</span><small>Mapa</small></button>
       <button data-view="diary"><span>05</span><small>Diario</small></button>
     </nav>
   </div>
@@ -64,6 +64,7 @@
     </form>
   </dialog>
 
+  <dialog id="homeDialog"><form id="homeForm" method="dialog"><header class="dialog-header"><h2>Editar portada</h2><button type="button" class="icon-btn" data-close-dialog>×</button></header><label>Título<input name="title" maxlength="90" required></label><label>Texto secundario<input name="subtitle" maxlength="140"></label><label>Cambiar fotografía<input name="imageFile" type="file" accept="image/*"></label><p class="form-hint">La fotografía se ajusta para ocupar menos espacio y se guarda en este dispositivo.</p><button class="primary full" type="submit">Guardar portada</button></form></dialog>
   <dialog id="detailDialog"><div id="detailContent"></div></dialog>
   <script src="app.js" defer></script>
 </body>
