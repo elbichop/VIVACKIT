@@ -13,6 +13,7 @@
   let gearFilter = "Todos";
   let gearSearch = "";
   let diarySearch = "";
+  let guideSearch = "";
   let currentGuide = null;
   let prepItems = [];
   let homeSettings = {id:"home",title:"Prepara tu próxima salida",subtitle:"Cuaderno de campo y equipo personal",image:"./assets/field-cover.svg"};
@@ -176,7 +177,7 @@
       <div class="home-progress-track"><span style="width:${p}%"></span></div>
       <div class="home-mini-stats"><div><span>PESO INVENTARIO</span><strong>${formatWeight(totalWeight)}</strong></div><div><span>ARTÍCULOS</span><strong>${gear.length}</strong></div><div><span>PREPARADOS</span><strong>${prepared}</strong></div></div>
     </section>
-    <section class="home-plan-callout"><div><span class="home-eyebrow dark">ANTES DE SALIR</span><h2>Prepara tu próxima ruta</h2><p>Genera una checklist orientativa según la actividad, duración y época del año.</p></div><button class="primary" id="openPlanner">Preparar salida ↗</button></section>
+    <section class="home-plan-callout"><div><span class="home-eyebrow dark">ANTES DE SALIR</span><h2>Prepara tu próxima ruta</h2><p>Genera una checklist orientativa según la actividad, duración y época del año.</p></div><div class="home-plan-actions"><button class="primary" id="openPlanner">Preparar salida ↗</button><button class="emergency-shortcut" id="emergencyHome">112 · Emergencias</button></div></section>
     <section class="home-shortcuts"><div class="home-section-heading"><div><span class="home-eyebrow dark">ACCESO RÁPIDO</span><h2>Explora tu kit</h2></div><span class="home-index">01 — 04</span></div>
       <div class="home-feature-grid">
         <button class="home-feature home-feature-inventory" data-view="gear"><span class="home-feature-index">01 / EQUIPO</span><span class="home-feature-icon">↗</span><strong>Inventario</strong><small>Controla tu material y su peso</small></button>
@@ -190,6 +191,7 @@
     <p class="data-note">Los datos se guardan en este dispositivo. Exporta una copia periódicamente: borrar los datos del navegador puede provocar su pérdida. Las fotografías pueden hacer que el archivo de copia sea grande.</p>`;
     document.querySelector("#editHome").onclick=openHomeSettings;
     document.querySelector("#openPlanner").onclick=()=>{document.querySelector("#plannerDialog").showModal();buildPlan();};
+    document.querySelector("#emergencyHome").onclick=()=>alert("Emergencias en España: 112. Facilita ubicación, qué ha ocurrido y cuántas personas necesitan ayuda.");
     document.querySelector("#exportBackup").onclick=exportBackup;
     document.querySelector("#importBackup").onchange=importBackup;
   }
@@ -234,7 +236,10 @@
 
   function renderGuides(){
     if(currentGuide!==null){ renderGuideDetail(); return; }
-    app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 03</div><h1>Guías de campo</h1></div></div><div class="guide-grid">${guides.map((g,i)=>`<button class="guide-card" data-guide="${i}"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><div><span>${g.ref}</span><h2>${g.title}</h2><p>${g.summary}</p></div></button>`).join("")}</div>`;
+    const matches=guides.map((g,i)=>({g,i})).filter(({g})=>!guideSearch||[g.title,g.summary,...g.sections.flat()].join(" ").toLowerCase().includes(guideSearch.toLowerCase()));
+    app.innerHTML=`<div class="page-heading"><div><div class="section-kicker">FIELD NOTES / 03</div><h1>Guías de campo</h1></div></div><label class="search-field">Buscar en las guías<input id="guideSearch" type="search" value="${escapeAttr(guideSearch)}" placeholder="Orientación, agua, nudos…"></label><div class="guide-grid">${matches.map(({g,i})=>`<button class="guide-card" data-guide="${i}"><img src="${g.image}" alt="" onerror="this.style.visibility='hidden'"><div><span>${g.ref}</span><h2>${g.title}</h2><p>${g.summary}</p></div></button>`).join("")||'<p>No hay guías que coincidan con la búsqueda.</p>'}</div>`;
+    const guideField=document.querySelector("#guideSearch");
+    guideField.oninput=e=>{const pos=e.target.selectionStart;guideSearch=e.target.value;renderGuides();const field=document.querySelector("#guideSearch");field.focus();field.setSelectionRange(pos,pos);};
     app.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>{currentGuide=Number(b.dataset.guide);renderGuides();});
   }
 
