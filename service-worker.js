@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v45-unified-back-navigation";
+const CACHE = "vivac-kit-v46-force-fresh-app-shell";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
@@ -10,7 +10,7 @@ const APP_SHELL = [
   BASE+"assets/field-cover.svg"
 ];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL.map(path=>new Request(path,{cache:"reload"})))));
   self.skipWaiting();
 });
 self.addEventListener("activate", event => {
