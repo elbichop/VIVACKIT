@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v55-guide-card-cleanup";
+const CACHE = "vivac-kit-v56-guide-card-full-bleed";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
