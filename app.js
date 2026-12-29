@@ -115,7 +115,7 @@
     bindHomeSettings();
     bind();
     renderView("home");
-    if("serviceWorker" in navigator) navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+    if("serviceWorker" in navigator) navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{});
   }
 
   function bind(){
