@@ -306,24 +306,40 @@
     const post=n.includes("ballestrinque")||n.includes("tensor")||n.includes("prusik")||n.includes("farrimond");
     const join=n.includes("escota")||n.includes("llano"),loop=n.includes("guía")||n.includes("corredizo")||n.includes("ocho"),stone=n.includes("piedra");
     let rope="";
-    if(n.includes("prusik"))rope='<path d="M96 16V108" stroke="#fc4c02" stroke-width="12"/><path d="M34 28 C34 8 68 8 68 28 L68 88 C68 108 34 108 34 88 Z" fill="none" stroke="#a18b68" stroke-width="8"/><path d="M34 42 Q82 28 68 42 M34 60 Q82 46 68 60 M34 78 Q82 64 68 78" fill="none" stroke="#a18b68" stroke-width="7"/>';
-    else if(post)rope='<path d="M128 12V108" stroke="#9a927e" stroke-width="18" stroke-linecap="round"/><path d="M18 88 C55 88 55 25 95 25 S150 50 95 55 S38 55 38 88" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/><path d="M20 34 Q92 12 118 34 M20 51 Q92 29 118 51 M20 68 Q92 46 118 68" fill="none" stroke="#a18b68" stroke-width="7"/>';
+    if(n.includes("prusik"))rope='<path d="M96 16V108" stroke="#fc4c02" stroke-width="12"/><path d="M34 28 C34 8 68 8 68 28 L68 88 C68 108 34 108 34 88 Z" fill="none" stroke="#d0b58a" stroke-width="8"/><path d="M34 42 Q82 28 68 42 M34 60 Q82 46 68 60 M34 78 Q82 64 68 78" fill="none" stroke="#a18b68" stroke-width="7"/>';
+    else if(post)rope='<path d="M128 12V108" stroke="#9b9b91" stroke-width="18" stroke-linecap="round"/><path d="M18 88 C55 88 55 25 95 25 S150 50 95 55 S38 55 38 88" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/><path d="M20 34 Q92 12 118 34 M20 51 Q92 29 118 51 M20 68 Q92 46 118 68" fill="none" stroke="#a18b68" stroke-width="7"/>';
     else if(join)rope='<path d="M20 35 Q50 8 82 35 L82 90 Q50 116 20 90 Z" fill="none" stroke="#fc4c02" stroke-width="9"/><path d="M175 35 Q125 30 88 48 Q60 65 88 82 Q124 98 175 85" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/>';
-    else if(stone)rope='<path d="M20 45 Q95 8 175 45 L160 100 Q95 72 35 100Z" fill="#c6c1b2" stroke="#9b9688" stroke-width="2"/><ellipse cx="96" cy="58" rx="26" ry="19" fill="#b4a58c" stroke="#897a64" stroke-width="2"/><path d="M25 92 Q95 123 168 92" fill="none" stroke="#a18b68" stroke-width="8"/>';
+    else if(stone)rope='<path d="M20 45 Q95 8 175 45 L160 100 Q95 72 35 100Z" fill="#777d76" stroke="#777d76" stroke-width="2"/><ellipse cx="96" cy="58" rx="26" ry="19" fill="#b5a58b" stroke="#897a64" stroke-width="2"/><path d="M25 92 Q95 123 168 92" fill="none" stroke="#a18b68" stroke-width="8"/>';
     else if(loop)rope='<path d="M20 80 C20 15 145 15 145 80 C145 110 75 110 75 70 C75 48 110 45 110 70" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/><path d="M110 70 Q145 95 178 45" fill="none" stroke="#fc4c02" stroke-width="8" stroke-linecap="round"/>';
     else rope='<path d="M20 42 Q55 5 90 42 Q125 80 160 42" fill="none" stroke="#fc4c02" stroke-width="9" stroke-linecap="round"/><path d="M20 82 Q55 119 90 82 Q125 45 160 82" fill="none" stroke="#a18b68" stroke-width="9" stroke-linecap="round"/>';
-    return '<svg viewBox="0 0 196 126" role="img" aria-label="Esquema orientativo del paso '+step+' de '+total+'"><rect x="1" y="1" width="194" height="124" fill="#f8f6ef" stroke="#d7d1c2"/>'+rope+'<circle cx="'+markerX+'" cy="'+markerY+'" r="10" fill="#a93608" stroke="#f8f6ef" stroke-width="3"/><text x="'+markerX+'" y="'+(markerY+3)+'" text-anchor="middle" font-size="8" fill="#fff" font-family="monospace">'+step+'</text><text x="12" y="15" font-size="8" fill="#fc4c02" font-family="monospace">PASO '+String(step).padStart(2,"0")+'</text><text x="184" y="118" text-anchor="end" font-size="7" fill="#777c6a" font-family="monospace">ESQUEMA DIDÁCTICO</text></svg>';
+    return '<svg viewBox="0 0 196 126" role="img" aria-label="Esquema orientativo del paso '+step+' de '+total+'"><rect x="1" y="1" width="194" height="124" rx="5" fill="#171d19" stroke="#354139"/>'+rope+'<circle cx="'+markerX+'" cy="'+markerY+'" r="10" fill="#a93608" stroke="#f8f6ef" stroke-width="3"/><text x="'+markerX+'" y="'+(markerY+3)+'" text-anchor="middle" font-size="8" fill="#fff" font-family="monospace">'+step+'</text><text x="12" y="15" font-size="8" fill="#fc4c02" font-family="monospace">PASO '+String(step).padStart(2,"0")+'</text><text x="184" y="118" text-anchor="end" font-size="7" fill="#9aa49a" font-family="monospace">ESQUEMA DIDÁCTICO</text></svg>';
   }
   function renderGuideDetail(){
-    const g=guides[currentGuide];
-    app.innerHTML='<section class="screen-shell guide-detail-screen guide-reading-screen">'+
+    const g=guides[currentGuide],isKnots=g.title==="NUDOS";
+    const topics=g.sections.map((section,i)=>{
+      const id="guide-topic-"+i,steps=section[3]||[];
+      const stepMarkup=steps.length?(isKnots
+        ?'<div class="knot-step-grid">'+steps.map((step,j)=>'<figure class="knot-step"><div class="knot-step-art">'+knotStepArt(section[0],j,steps.length)+'</div><figcaption><b>'+String(j+1).padStart(2,"0")+'</b><span>'+step+'</span></figcaption></figure>').join("")+'</div>'
+        :'<ol>'+steps.map(step=>'<li>'+step+'</li>').join("")+'</ol>'):"";
+      return '<section class="guide-topic '+(isKnots?'knot-guide-card':'')+'" id="'+id+'">'+
+        '<div class="guide-topic-index">'+(isKnots?'TÉCNICA ':'APARTADO ')+String(i+1).padStart(2,"0")+' / '+String(g.sections.length).padStart(2,"0")+'</div>'+
+        '<h2>'+section[0]+'</h2>'+
+        (isKnots?'<div class="knot-purpose-label">PARA QUÉ SIRVE</div>':"")+
+        '<p>'+section[1]+'</p>'+
+        (steps.length?'<div class="step-guide"><h3>'+(isKnots?'CÓMO HACERLO · PASO A PASO':'PROCEDIMIENTO')+'</h3>'+stepMarkup+'</div>':"")+
+        '<div class="warning"><b>'+(isKnots?'SEGURIDAD Y LIMITACIONES':'IMPORTANTE')+'</b>'+section[2]+'</div>'+
+        '</section>';
+    }).join("");
+    const contents=g.sections.map((section,i)=>'<a class="guide-content-link" href="#guide-topic-'+i+'"><b>'+String(i+1).padStart(2,"0")+'</b><span>'+section[0]+'</span><i aria-hidden="true">›</i></a>').join("");
+    app.innerHTML='<section class="screen-shell guide-detail-screen guide-reading-screen '+(isKnots?'knot-manual-screen':'')+'">'+
       '<header class="guide-reading-header"><span class="guide-reading-ref">'+g.ref+' <i>/ MANUAL DE CAMPO</i></span></header>'+
-      '<section class="guide-reading-intro"><span class="guide-reading-kicker">NOTAS DE CAMPO</span><div class="guide-title-row"><button class="guide-back-link guide-title-back" id="guideBack" aria-label="Volver a las guías"><span class="back-icon" aria-hidden="true">‹</span></button><h1>'+g.title+'</h1></div><p>'+g.summary+'</p><div class="guide-reading-meta"><span>'+String(g.sections.length).padStart(2,"0")+' TEMAS</span><span>LECTURA SIN CONEXIÓN</span></div></section>'+
-      '<article class="guide-reading-content">'+g.sections.map((s,i)=>{
-      const isKnot=g.title==="NUDOS"&&s[3];
-      const steps=s[3]?(isKnot?'<div class="knot-step-grid">'+s[3].map((step,j)=>'<figure class="knot-step"><div class="knot-step-art">'+knotStepArt(s[0],j,s[3].length)+'</div><figcaption><b>'+String(j+1).padStart(2,"0")+'</b><span>'+step+'</span></figcaption></figure>').join("")+'</div>':'<ol>'+s[3].map(step=>'<li>'+step+'</li>').join("")+'</ol>'):"";
-      return '<section class="guide-topic"><div class="guide-topic-index">0'+(i+1)+' / NOTA DE CAMPO</div><h2>'+s[0]+'</h2><p>'+s[1]+'</p>'+(s[3]?'<div class="step-guide"><h3>'+(isKnot?'Cómo hacerlo · paso a paso':'Procedimiento')+'</h3>'+steps+'</div>':"")+'<div class="warning">'+s[2]+'</div></section>';
-    }).join("")+'<div class="data-note">Contenido y esquemas guardados en la aplicación. Los dibujos son esquemas didácticos simplificados: practica cada técnica sin carga y comprueba el montaje antes de usarlo. No uses estos nudos para escalada, rescate, suspensión de personas ni cargas críticas.</div></article></section>';
+      '<section class="guide-reading-intro"><span class="guide-reading-kicker">'+(isKnots?'CABUYERÍA · TÉCNICAS DE CAMPO':'NOTAS DE CAMPO')+'</span>'+
+      '<div class="guide-title-row"><button class="guide-back-link guide-title-back" id="guideBack" aria-label="Volver a las guías"><span class="back-icon" aria-hidden="true">‹</span></button><h1>'+g.title+'</h1></div>'+
+      '<p>'+g.summary+'</p><div class="guide-reading-meta"><span>'+String(g.sections.length).padStart(2,"0")+' '+(isKnots?'NUDOS Y TÉCNICAS':'APARTADOS')+'</span><span>LECTURA SIN CONEXIÓN</span></div></section>'+
+      '<section class="guide-content-index"><div class="guide-content-index-head"><span>ÍNDICE DE CONTENIDOS</span><b>'+String(g.sections.length).padStart(2,"0")+'</b></div>'+contents+'</section>'+
+      (isKnots?'<div class="knot-manual-note"><span>ANTES DE PRACTICAR</span><p>Utiliza una cuerda de práctica y comprueba cada montaje sin carga. Estas fichas son didácticas y no sustituyen formación presencial.</p></div>':"")+
+      '<article class="guide-reading-content">'+topics+
+      '<div class="data-note">'+(isKnots?'Los esquemas son orientativos y simplificados. No utilices estos nudos para escalada, rescate, suspensión de personas ni protección contra caídas.':'Contenido y explicaciones guardados en la aplicación para su consulta sin conexión.')+'</div></article></section>';
     document.querySelector("#guideBack").onclick=()=>{currentGuide=null;renderGuides();};
   }
 
