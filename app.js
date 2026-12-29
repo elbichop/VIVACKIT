@@ -321,19 +321,23 @@
       const stepMarkup=steps.length?(isKnots
         ?'<div class="knot-step-grid">'+steps.map((step,j)=>'<figure class="knot-step"><div class="knot-step-art">'+knotStepArt(section[0],j,steps.length)+'</div><figcaption><b>'+String(j+1).padStart(2,"0")+'</b><span>'+step+'</span></figcaption></figure>').join("")+'</div>'
         :'<ol>'+steps.map(step=>'<li>'+step+'</li>').join("")+'</ol>'):"";
-      return '<section class="guide-topic '+(isKnots?'knot-guide-card':'')+'" id="'+id+'">'+
-        '<div class="guide-topic-index">'+(isKnots?'TÉCNICA ':'APARTADO ')+String(i+1).padStart(2,"0")+' / '+String(g.sections.length).padStart(2,"0")+'</div>'+
-        '<h2>'+section[0]+'</h2>'+
-        (isKnots?'<div class="knot-purpose-label">PARA QUÉ SIRVE</div>':"")+
-        '<p>'+section[1]+'</p>'+
-        (steps.length?'<div class="step-guide"><h3>'+(isKnots?'CÓMO HACERLO · PASO A PASO':'PROCEDIMIENTO')+'</h3>'+stepMarkup+'</div>':"")+
-        '<div class="warning"><b>'+(isKnots?'SEGURIDAD Y LIMITACIONES':'IMPORTANTE')+'</b>'+section[2]+'</div>'+
-        '</section>';
+      if(isKnots){
+        return '<details class="knot-accordion" id="'+id+'">'+
+          '<summary><span class="knot-accordion-number">'+String(i+1).padStart(2,"0")+'</span><span class="knot-accordion-title"><b>'+section[0]+'</b><small>Ver utilidad y pasos</small></span><span class="knot-accordion-toggle" aria-hidden="true">+</span></summary>'+
+          '<div class="knot-accordion-body"><div class="knot-purpose-label">PARA QUÉ SIRVE</div><p>'+section[1]+'</p>'+
+          (steps.length?'<div class="step-guide"><h3>CÓMO HACERLO · PASO A PASO</h3>'+stepMarkup+'</div>':"")+
+          '<div class="warning"><b>SEGURIDAD Y LIMITACIONES</b>'+section[2]+'</div></div></details>';
+      }
+      return '<section class="guide-topic" id="'+id+'">'+
+        '<div class="guide-topic-index">APARTADO '+String(i+1).padStart(2,"0")+' / '+String(g.sections.length).padStart(2,"0")+'</div>'+
+        '<h2>'+section[0]+'</h2><p>'+section[1]+'</p>'+
+        (steps.length?'<div class="step-guide"><h3>PROCEDIMIENTO</h3>'+stepMarkup+'</div>':"")+
+        '<div class="warning"><b>IMPORTANTE</b>'+section[2]+'</div></section>';
     }).join("");
-    const contents=g.sections.map((section,i)=>'<a class="guide-content-link" href="#guide-topic-'+i+'"><b>'+String(i+1).padStart(2,"0")+'</b><span>'+section[0]+'</span><i aria-hidden="true">›</i></a>').join("");
+    const contents=isKnots?"":g.sections.map((section,i)=>'<a class="guide-content-link" href="#guide-topic-'+i+'"><b>'+String(i+1).padStart(2,"0")+'</b><span>'+section[0]+'</span><i aria-hidden="true">›</i></a>').join("");
     app.innerHTML='<section class="screen-shell guide-detail-screen guide-reading-screen '+(isKnots?'knot-manual-screen':'')+'">'+
       '<header class="gear-hero guide-detail-gear-hero"><img src="'+g.image+'" alt="" aria-hidden="true"><div class="gear-hero-shade"></div><div class="gear-hero-copy"><h1>'+g.title+'</h1><p>'+g.summary+'</p></div><button class="guide-detail-back" id="guideBack" aria-label="Volver a las guías"><span aria-hidden="true">‹</span></button></header>'+
-      '<section class="guide-content-index"><div class="guide-content-index-head"><span>ÍNDICE DE CONTENIDOS</span><b>'+String(g.sections.length).padStart(2,"0")+'</b></div>'+contents+'</section>'+
+      (isKnots?"":'<section class="guide-content-index"><div class="guide-content-index-head"><span>ÍNDICE DE CONTENIDOS</span><b>'+String(g.sections.length).padStart(2,"0")+'</b></div>'+contents+'</section>')+
       (isKnots?'<div class="knot-manual-note"><span>ANTES DE PRACTICAR</span><p>Utiliza una cuerda de práctica y comprueba cada montaje sin carga. Estas fichas son didácticas y no sustituyen formación presencial.</p></div>':"")+
       '<article class="guide-reading-content">'+topics+
       '<div class="data-note">'+(isKnots?'Los esquemas son orientativos y simplificados. No utilices estos nudos para escalada, rescate, suspensión de personas ni protección contra caídas.':'Contenido y explicaciones guardados en la aplicación para su consulta sin conexión.')+'</div></article></section>';
