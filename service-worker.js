@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v53-knot-accordion";
+const CACHE = "vivac-kit-v54-all-guides-accordion";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
