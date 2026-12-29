@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v37-adventure-gear";
+const CACHE = "vivac-kit-v38-adventure-single-checkbox";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
