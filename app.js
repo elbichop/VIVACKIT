@@ -12,6 +12,7 @@
   let currentView = "home";
   let gearFilter = "Todos";
   let selectedAdventureGearId = null;
+  let currentAdventureId = null;
   let gearSearch = "";
   let diarySearch = "";
   let guideSearch = "";
@@ -141,7 +142,7 @@
       const photos=[];
       for(const file of photoFiles) photos.push(await compressPhoto(file));
       const entry={id:id||cryptoId(),title:f.get("title").trim(),date:f.get("date"),place:f.get("place").trim(),description:f.get("description").trim(),observations:f.get("observations").trim(),duration:f.get("duration").trim(),distance:Number(f.get("distance"))||0,ascent:Number(f.get("ascent"))||0,gear:f.get("gear").trim(),gearIds:Array.isArray(old?.gearIds)?old.gearIds:[],preparedGearIds:Array.isArray(old?.preparedGearIds)?old.preparedGearIds:[],photos:old?(photoFiles.length?[...(old.photos||[]),...photos]:(old.photos||[])):photos,updatedAt:Date.now()};
-      await put("diary",entry); entries=await getAll("diary"); tripDialog.close(); renderView("diary");
+      await put("diary",entry); entries=await getAll("diary"); tripDialog.close(); currentAdventureId=entry.id; renderView("diary");
     });
   }
   function blobToDataURL(blob){ return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(blob); }); }
@@ -154,7 +155,7 @@
     currentView=view;
     document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
     if(homeCountdownTimer){clearInterval(homeCountdownTimer);homeCountdownTimer=null;}
-    if(view==="home")renderHome(); if(view==="gear")renderGear(); if(view==="guides")renderGuides(); if(view==="map")renderMap(); if(view==="diary")renderDiary();
+    if(view==="home")renderHome(); if(view==="gear")renderGear(); if(view==="guides")renderGuides(); if(view==="map")renderMap(); if(view==="diary"){if(currentAdventureId)renderAdventureDetail();else renderDiary();}
     app.scrollTo?.(0,0); window.scrollTo({top:0,behavior:"instant"});
   }
 
@@ -435,13 +436,90 @@
     const dateLabel=f.elements.date.closest("label");if(dateLabel)dateLabel.firstChild.textContent="Fecha de inicio"; tripDialog.showModal();
   }
   function openEntryDetail(e){
-    detailDialog.innerHTML="";
-    detailDialog.innerHTML=`<div class="dialog-header" style="margin:0;padding:10px 16px"><h2>${escapeHTML(e.title)}</h2><button type="button" class="icon-btn" data-close-detail>×</button></div><article style="padding:16px"><small>${formatDate(e.date)} · ${escapeHTML(e.place||"Lugar no indicado")}</small><h3>Descripción</h3><p>${escapeHTML(e.description||"Sin descripción")}</p><h3>Observaciones</h3><p>${escapeHTML(e.observations||"Sin observaciones")}</p><h3>Duración y material</h3><p>${escapeHTML(e.duration||"Sin duración")} · ${Number(e.distance)||0} km · +${Number(e.ascent)||0} m<br>${escapeHTML(e.gear||"Sin material indicado")}</p><h3>Equipo de esta aventura</h3><p>${(Array.isArray(e.gearIds)?gear.filter(g=>e.gearIds.includes(g.id)).length:0)} artículos asignados · ${formatWeight((Array.isArray(e.gearIds)?gear.filter(g=>e.gearIds.includes(g.id)):[]).reduce((n,g)=>n+(Number(g.weight)||0)*(Number(g.quantity)||0),0))}</p><button class="secondary" id="manageEntryGear">Gestionar equipo asignado</button>${e.photos?.length?`<div class="detail-photo-grid">${e.photos.map(p=>`<img src="${p}" alt="Fotografía de la aventura">`).join("")}</div>`:""}<div style="display:flex;gap:8px"><button class="secondary" id="editEntry">Editar</button><button class="primary" id="deleteEntry">Eliminar</button></div></article>`;
-    detailDialog.showModal();
-    detailDialog.querySelector("[data-close-detail]").onclick=()=>detailDialog.close();
-    detailDialog.querySelector("#editEntry").onclick=()=>{detailDialog.close();openTrip(e);};
-    detailDialog.querySelector("#manageEntryGear").onclick=()=>{detailDialog.close();selectedAdventureGearId=e.id;gearFilter="Todos";renderView("gear");};
-    detailDialog.querySelector("#deleteEntry").onclick=async()=>{if(confirm("¿Eliminar esta aventura?")){await remove("diary",e.id);entries=await getAll("diary");detailDialog.close();renderDiary();}};
+    if(!e)return;
+    currentAdventureId=e.id;
+    renderAdventureDetail();
+    app.scrollTo?.(0,0);
+    window.scrollTo({top:0,behavior:"instant"});
+  }
+  function renderAdventureDetail(){
+    const e=entries.find(x=>x.id===currentAdventureId);
+    if(!e){currentAdventureId=null;renderDiary();return;}
+    const assignedIds=Array.isArray(e.gearIds)?e.gearIds:[];
+    const preparedIds=Array.isArray(e.preparedGearIds)?e.preparedGearIds:[];
+    const assigned=gear.filter(g=>assignedIds.includes(g.id));
+    const prepared=assigned.filter(g=>preparedIds.includes(g.id)).length;
+    const progress=assigned.length?Math.round(prepared/assigned.length*100):0;
+    const weight=assigned.reduce((n,g)=>n+(Number(g.weight)||0)*(Number(g.quantity)||0),0);
+    const today=new Date();today.setHours(0,0,0,0);
+    const isUpcoming=!!(e.date&&new Date(e.date+"T00:00:00")>=today);
+    const cover=e.photos?.[0]||"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=85";
+    const photos=(e.photos||[]).map((p,i)=>`<img src="${escapeAttr(p)}" alt="Fotografía ${i+1} de la aventura" loading="lazy">`).join("");
+    app.innerHTML=`<section class="screen-shell adventure-detail-screen">
+      <header class="adventure-detail-hero">
+        <img src="${escapeAttr(cover)}" alt="Paisaje de la aventura">
+        <div class="adventure-detail-hero-shade"></div>
+        <div class="adventure-detail-hero-top"><button class="adventure-detail-back" id="backToAdventures">← AVENTURAS</button><span>VIVAC KIT / FICHA DE SALIDA</span></div>
+        <div class="adventure-detail-hero-copy"><span class="adventure-kicker">${isUpcoming?"PRÓXIMA SALIDA":"AVENTURA REGISTRADA"}</span><h1>${escapeHTML(e.title||e.place||"Aventura de montaña")}</h1><p>${escapeHTML(e.place||"Destino por definir")} <i>·</i> ${formatDate(e.date)}</p></div>
+      </header>
+      <section class="adventure-detail-content">
+        <section class="adventure-detail-prep">
+          <div class="adventure-section-label"><span>01 / EQUIPO</span><b>ESTADO DE PREPARACIÓN</b></div>
+          <div class="adventure-detail-progress-top"><strong>${progress}<small>%</small></strong><div><b>${prepared} de ${assigned.length} artículos preparados</b><span>El material se gestiona de forma independiente para esta aventura.</span></div></div>
+          <div class="adventure-progress"><i style="width:${progress}%"></i></div>
+          <div class="adventure-detail-metrics"><div><strong>${assigned.length}</strong><span>ARTÍCULOS</span></div><div><strong>${formatWeight(weight)}</strong><span>PESO ASIGNADO</span></div><div><strong>${prepared}/${assigned.length}</strong><span>PREPARADOS</span></div></div>
+        </section>
+        <section class="adventure-detail-stats">
+          <div><span>DURACIÓN</span><strong>${escapeHTML(e.duration||"—")}</strong></div>
+          <div><span>DISTANCIA</span><strong>${Number(e.distance)>0?Number(e.distance).toLocaleString("es-ES")+" km":"—"}</strong></div>
+          <div><span>DESNIVEL POSITIVO</span><strong>${Number(e.ascent)>0?Math.round(Number(e.ascent)).toLocaleString("es-ES")+" m":"—"}</strong></div>
+        </section>
+        <section class="adventure-detail-section">
+          <div class="adventure-section-label"><span>02 / PLAN DE SALIDA</span><b>DESCRIPCIÓN</b></div>
+          <p>${escapeHTML(e.description||"Todavía no has añadido una descripción para esta aventura.")}</p>
+          ${e.gear? `<div class="adventure-detail-legacy"><strong>MATERIAL / NOTAS DE PLANIFICACIÓN</strong><p>${escapeHTML(e.gear)}</p></div>`:""}
+        </section>
+        <section class="adventure-detail-section">
+          <div class="adventure-section-label"><span>03 / MATERIAL</span><b>${assigned.length} ASIGNADOS</b></div>
+          <p class="adventure-detail-hint">Pulsa el indicador de cada artículo para cambiar su estado: no incluido, pendiente o preparado.</p>
+          <div class="adventure-detail-gear-list">
+            ${gear.map(g=>{const on=assignedIds.includes(g.id),done=preparedIds.includes(g.id);return `<article class="gear-assignment-row ${on?"is-assigned":""} ${done?"is-prepared":""}">
+              <label class="gear-assignment-check"><input type="checkbox" data-detail-trip-state="${escapeAttr(g.id)}" ${done?"checked":""} ${on&&!done?'data-indeterminate="true"':""} aria-label="${on?(done?"Quitar material de la aventura":"Marcar como preparado"):"Incluir material en la aventura"}" title="${on?(done?"Preparado · pulsa para quitar":"Incluido · pulsa para marcar preparado"):"No incluido · pulsa para añadir"}"><span></span></label>
+              <div class="gear-item-copy"><h3>${escapeHTML(g.name)}</h3><p>${escapeHTML(g.category)} · ${g.quantity} ${g.quantity===1?"unidad":"unidades"}</p><small>${formatWeight((Number(g.weight)||0)*(Number(g.quantity)||0))}</small></div>
+              <span class="gear-assignment-state">${done?"PREPARADO":on?"PENDIENTE":"NO INCLUIDO"}</span>
+            </article>`;}).join("")||'<p class="gear-empty">No hay artículos en el inventario. Añade material desde Inventario para poder asignarlo a esta salida.</p>'}
+          </div>
+        </section>
+        <section class="adventure-detail-section">
+          <div class="adventure-section-label"><span>04 / CUADERNO</span><b>OBSERVACIONES</b></div>
+          <p>${escapeHTML(e.observations||"No hay observaciones guardadas.")}</p>
+        </section>
+        <section class="adventure-detail-section">
+          <div class="adventure-section-label"><span>05 / GALERÍA</span><b>${(e.photos||[]).length} FOTOGRAFÍAS</b></div>
+          ${photos? `<div class="adventure-detail-photos">${photos}</div>`:'<p class="adventure-detail-muted">Todavía no hay fotografías en esta aventura.</p>'}
+        </section>
+        <div class="adventure-detail-actions"><button class="secondary" id="editAdventureDetail">Editar aventura</button><button class="danger" id="deleteAdventureDetail">Eliminar aventura</button></div>
+      </section>
+    </section>`;
+    document.querySelector("#backToAdventures").onclick=()=>{currentAdventureId=null;renderDiary();};
+    document.querySelector("#editAdventureDetail").onclick=()=>openTrip(e);
+    document.querySelector("#deleteAdventureDetail").onclick=async()=>{if(confirm("¿Eliminar esta aventura?")){await remove("diary",e.id);entries=await getAll("diary");currentAdventureId=null;renderDiary();}};
+    app.querySelectorAll("[data-detail-trip-state]").forEach(c=>{
+      c.indeterminate=c.dataset.indeterminate==="true";
+      c.onclick=async ev=>{
+        ev.preventDefault();
+        const current=entries.find(x=>x.id===currentAdventureId);if(!current)return;
+        const id=c.dataset.detailTripState;
+        const ids=Array.isArray(current.gearIds)?[...current.gearIds]:[];
+        const doneIds=Array.isArray(current.preparedGearIds)?[...current.preparedGearIds]:[];
+        const on=ids.includes(id),done=doneIds.includes(id);
+        if(!on)ids.push(id);
+        else if(!done){if(!doneIds.includes(id))doneIds.push(id);}
+        else{ids.splice(ids.indexOf(id),1);const j=doneIds.indexOf(id);if(j>=0)doneIds.splice(j,1);}
+        current.gearIds=ids;current.preparedGearIds=doneIds;
+        await put("diary",current);entries=await getAll("diary");renderAdventureDetail();
+      };
+    });
   }
   function formatDate(s){ if(!s)return "Fecha no indicada"; const d=new Date(s+"T12:00:00"); return d.toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric"}); }
   function escapeHTML(s){ const div=document.createElement("div"); div.textContent=s||""; return div.innerHTML; }
