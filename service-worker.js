@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v40-gear-controls-nav-icons";
+const CACHE = "vivac-kit-v41-home-footer-category-add-countdown";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
