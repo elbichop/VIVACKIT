@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v43-adventure-countdown-white-force";
+const CACHE = "vivac-kit-v44-clean-clickable-cards";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
