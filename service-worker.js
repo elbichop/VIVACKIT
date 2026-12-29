@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v46-force-fresh-app-shell";
+const CACHE = "vivac-kit-v47-back-arrows-next-to-titles";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
