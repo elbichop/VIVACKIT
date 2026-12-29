@@ -2456,3 +2456,64 @@ input[data-detail-trip-state]{
   .guide-library .guide-card-copy{padding:10px!important}
   .guide-detail-hero{height:185px!important;min-height:185px!important}
 }
+
+
+/* GUÍAS — cabeceras con la misma jerarquía visual que Inventario */
+.guide-library .guide-hero,
+.guide-detail-hero{
+  height:188px!important;
+  min-height:188px!important;
+  margin:0 0 15px!important;
+  border:0!important;
+  border-radius:0!important;
+}
+.guide-detail-hero{
+  position:relative!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  background:#171b1f!important;
+}
+.guide-detail-hero>img{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center 48%!important;
+  filter:brightness(.62) saturate(.72) contrast(1.06)!important;
+}
+.guide-detail-hero .guide-hero-shade{
+  position:absolute!important;inset:0!important;z-index:1!important;
+  background:linear-gradient(180deg,#090b0b16 0%,#090b0b20 35%,#090b0beF 100%)!important;
+}
+.guide-detail-hero .guide-hero-copy{
+  position:absolute!important;z-index:2!important;
+  left:20px!important;right:20px!important;bottom:17px!important;
+  display:block!important;text-align:left!important;padding:0!important;
+}
+.guide-detail-hero .guide-hero-copy>span{
+  display:block!important;color:#e0e3dc!important;
+  font:700 9px/1.3 var(--mono)!important;letter-spacing:.16em!important;
+}
+.guide-detail-hero .guide-hero-copy h1{
+  display:block!important;margin:7px 0 6px!important;color:#fff!important;
+  font:700 clamp(27px,7vw,38px)/1 var(--sans)!important;letter-spacing:-.04em!important;
+}
+.guide-detail-hero .guide-hero-copy p{
+  display:block!important;max-width:440px!important;margin:0!important;
+  color:#e0e3dc!important;font:500 12px/1.4 var(--sans)!important;
+}
+.guide-detail-hero .guide-detail-meta{
+  display:block!important;margin-top:8px!important;color:#fc4c02!important;
+  font:700 8px/1.3 var(--mono)!important;letter-spacing:.1em!important;
+}
+.guide-detail-hero .guide-title-back{
+  position:absolute!important;z-index:4!important;top:13px!important;right:16px!important;
+  display:flex!important;align-items:center!important;gap:6px!important;
+  padding:8px 10px!important;border:1px solid #ffffff50!important;border-radius:6px!important;
+  background:#101416b8!important;color:#fff!important;
+  font:700 8px/1 var(--mono)!important;letter-spacing:.1em!important;
+}
+.guide-detail-hero .guide-title-back .back-icon{font:20px/10px var(--sans)!important}
+@media(max-width:430px){
+  .guide-library .guide-hero,
+  .guide-detail-hero{height:185px!important;min-height:185px!important}
+  .guide-detail-hero .guide-hero-copy{left:17px!important;right:17px!important;bottom:14px!important}
+  .guide-detail-hero .guide-hero-copy h1{font-size:clamp(25px,7vw,32px)!important}
+}
