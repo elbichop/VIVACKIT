@@ -1328,3 +1328,67 @@ main{padding-top:0!important;}
   .home-reference .home-feature-grid{padding:0 14px!important;}
   .guide-library .guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
 }
+
+
+/* AJUSTE SOLICITADO — Inicio clonado de Inventario y cabeceras a sangre */
+.home-reference .home-feature-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:10px!important;
+  padding:0 14px!important;
+}
+.home-reference .home-feature{
+  min-height:91px!important;
+  height:clamp(91px,15vh,112px)!important;
+  border:1px solid #353b36!important;
+  border-radius:14px!important;
+  background-color:#171b18!important;
+  background-size:cover!important;
+  background-position:center!important;
+  box-shadow:none!important;
+  justify-content:center!important;
+}
+.home-reference .home-feature:before{
+  inset:0!important;
+  border:0!important;
+  border-radius:inherit!important;
+  background:rgba(0,0,0,.48)!important;
+  box-shadow:none!important;
+}
+.home-reference .home-feature-copy{position:relative!important;z-index:1!important}
+.home-reference .home-feature strong{
+  padding:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#fff!important;
+  font:650 15px/1.2 var(--sans)!important;
+  text-shadow:none!important;
+}
+.home-reference .home-feature:hover{transform:none!important;border-color:#626a60!important}
+.home-reference .home-feature:after{display:none!important;content:none!important}
+/* Las fotografías de cabecera ocupan todo el ancho; se elimina el texto duplicado */
+.gear-mobile,.guide-library{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding-left:14px!important;
+  padding-right:14px!important;
+}
+.gear-mobile .gear-hero,.guide-library .guide-hero{
+  width:calc(100% + 28px)!important;
+  margin-left:-14px!important;
+  margin-right:-14px!important;
+  border-radius:0!important;
+}
+.gear-mobile .gear-hero-copy,.guide-library .guide-hero-copy{display:none!important}
+.gear-mobile .gear-hero{height:188px!important}
+.guide-library .guide-hero{height:205px!important}
+@media(max-width:430px){
+  .guide-library .guide-hero{height:185px!important}
+}
+/* Paneles informativos en carbón, separados del fondo negro */
+.gear-mobile .gear-status,.guide-library .guide-overview{
+  background:#191d1a!important;
+  border:1px solid #353b36!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+}
