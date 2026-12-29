@@ -2085,3 +2085,49 @@ main{padding:0 0 106px!important;min-height:100dvh!important}
   margin:10px 0 0!important;padding-top:9px!important;border-top:1px solid #34383c!important;
   color:#9da4a8!important;font:9px/1.4 var(--sans)!important;
 }
+
+
+/* FICHA DE AVENTURA — página completa */
+.adventure-detail-screen{max-width:920px!important;padding-top:0!important}
+.adventure-detail-hero{position:relative!important;isolation:isolate!important;overflow:hidden!important;height:clamp(270px,48vw,390px)!important;margin:0 -16px 16px!important;background:#151719!important;border-bottom:1px solid #35383c!important}
+.adventure-detail-hero>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 48%!important;filter:brightness(.58) saturate(.55) contrast(1.05)!important}
+.adventure-detail-hero-shade{position:absolute!important;inset:0!important;z-index:1!important;background:linear-gradient(180deg,#090a0a55 0%,#090a0a08 35%,#090a0aeF 100%)!important}
+.adventure-detail-hero-top{position:absolute!important;z-index:2!important;top:17px!important;left:18px!important;right:18px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+.adventure-detail-back{padding:9px 11px!important;background:#111416b8!important;border:1px solid #ffffff55!important;border-radius:5px!important;color:#fff!important;font:700 8px/1 var(--mono)!important;letter-spacing:.1em!important}
+.adventure-detail-hero-top>span{color:#e1e3df!important;font:700 8px/1.3 var(--mono)!important;letter-spacing:.1em!important;text-align:right!important}
+.adventure-detail-hero-copy{position:absolute!important;z-index:2!important;left:20px!important;right:20px!important;bottom:22px!important}
+.adventure-detail-hero-copy h1{max-width:720px!important;margin:8px 0!important;color:#fff!important;font:750 clamp(30px,7vw,48px)/1.02 var(--sans)!important;letter-spacing:-.045em!important}
+.adventure-detail-hero-copy p{margin:0!important;color:#d4d7d3!important;font:12px/1.5 var(--sans)!important}
+.adventure-detail-hero-copy p i{padding:0 4px;color:#fc4c02!important;font-style:normal!important}
+.adventure-detail-content{display:grid!important;gap:14px!important;padding-bottom:35px!important}
+.adventure-detail-prep,.adventure-detail-stats,.adventure-detail-section{padding:15px!important;background:#191b1e!important;border:1px solid #35383c!important;border-radius:11px!important}
+.adventure-detail-progress-top{display:flex!important;align-items:center!important;gap:13px!important}
+.adventure-detail-progress-top>strong{color:#f4f4ef!important;font:750 38px/.95 var(--sans)!important;letter-spacing:-.06em!important}
+.adventure-detail-progress-top>strong small{color:#fc4c02!important;font-size:16px!important}
+.adventure-detail-progress-top>div{display:flex!important;flex-direction:column!important;gap:4px!important}
+.adventure-detail-progress-top>div b{color:#e7e8e4!important;font:650 11px/1.3 var(--sans)!important}
+.adventure-detail-progress-top>div span{color:#9ba1a5!important;font:10px/1.45 var(--sans)!important}
+.adventure-detail-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;padding-top:12px!important;border-top:1px solid #35383c!important}
+.adventure-detail-metrics>div,.adventure-detail-stats>div{display:flex!important;min-width:0!important;flex-direction:column!important;gap:5px!important}
+.adventure-detail-metrics strong{color:#f1f2ed!important;font:650 15px/1.1 var(--sans)!important}
+.adventure-detail-metrics span,.adventure-detail-stats span{color:#92999e!important;font:700 7px/1.3 var(--mono)!important;letter-spacing:.07em!important}
+.adventure-detail-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.adventure-detail-stats strong{color:#f1f2ed!important;font:650 13px/1.2 var(--sans)!important;overflow-wrap:anywhere!important}
+.adventure-detail-section>p{margin:0!important;color:#c0c4c6!important;font:12px/1.65 var(--sans)!important;white-space:pre-line!important}
+.adventure-detail-section .adventure-section-label{border-color:#35383c!important}
+.adventure-detail-section .adventure-section-label span{color:#fc4c02!important}
+.adventure-detail-section .adventure-section-label b{color:#92999e!important}
+.adventure-detail-hint,.adventure-detail-muted{margin:0 0 11px!important;color:#9da4a8!important;font:10px/1.5 var(--sans)!important}
+.adventure-detail-gear-list{display:grid!important;gap:7px!important}
+.adventure-detail-gear-list .gear-assignment-row{margin:0!important}
+.adventure-detail-legacy{margin-top:13px!important;padding:11px!important;background:#222529!important;border-left:2px solid #fc4c02!important}
+.adventure-detail-legacy strong{color:#fc4c02!important;font:700 8px/1.3 var(--mono)!important;letter-spacing:.08em!important}
+.adventure-detail-legacy p{margin:6px 0 0!important;color:#c0c4c6!important;font:11px/1.55 var(--sans)!important;white-space:pre-line!important}
+.adventure-detail-photos{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+.adventure-detail-photos img{display:block!important;width:100%!important;aspect-ratio:4/3!important;object-fit:cover!important;border-radius:7px!important;background:#24272a!important}
+.adventure-detail-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
+.adventure-detail-actions button{min-height:44px!important;border-radius:7px!important;font:700 9px/1.2 var(--mono)!important;letter-spacing:.04em!important}
+.adventure-detail-actions .secondary{background:#24272a!important;border:1px solid #45494d!important;color:#f0f1ec!important}
+.adventure-detail-actions .danger{background:#211b19!important;border:1px solid #713a2b!important;color:#ff916c!important}
+@media(min-width:700px){.adventure-detail-hero{margin-right:0!important;margin-left:0!important;border-radius:11px!important}.adventure-detail-content{grid-template-columns:1fr 1fr!important;align-items:start!important}.adventure-detail-prep,.adventure-detail-stats,.adventure-detail-actions{grid-column:1/-1!important}.adventure-detail-section{min-width:0!important}.adventure-detail-photos{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:430px){.adventure-detail-hero{margin-right:-14px!important;margin-left:-14px!important}.adventure-detail-content{gap:11px!important}.adventure-detail-prep,.adventure-detail-stats,.adventure-detail-section{padding:12px!important}.adventure-detail-hero-top{left:13px!important;right:13px!important}.adventure-detail-hero-top>span{font-size:7px!important}.adventure-detail-actions{grid-template-columns:1fr!important}}
