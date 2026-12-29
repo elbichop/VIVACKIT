@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v29-fullwidth-home-redesign";
+const CACHE = "vivac-kit-v30-home-card-cleanup-headers";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
