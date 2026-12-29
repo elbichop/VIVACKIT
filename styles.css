@@ -2052,3 +2052,36 @@ main{padding:0 0 106px!important;min-height:100dvh!important}
   .gear-assignment-row{gap:7px!important;padding:9px 6px!important}
   .gear-assignment-check,.gear-trip-prepared{font-size:5px!important}
 }
+
+/* Checkbox único por artículo: vacío = fuera, guion = incluido, tick = preparado */
+.gear-assignment-check{position:relative!important;min-width:28px!important;min-height:34px!important;justify-content:center!important;cursor:pointer!important}
+.gear-assignment-check input{
+  appearance:none!important;-webkit-appearance:none!important;
+  display:block!important;width:19px!important;height:19px!important;margin:0!important;
+  border:1.5px solid #737b81!important;border-radius:5px!important;background:#151719!important;
+  cursor:pointer!important;transition:background .15s ease,border-color .15s ease!important;
+}
+.gear-assignment-check input:checked{background:#fc4c02!important;border-color:#fc4c02!important}
+.gear-assignment-check input:checked:after{
+  content:""!important;display:block!important;width:9px!important;height:5px!important;
+  margin:4px 0 0 3px!important;border-left:2px solid #fff!important;border-bottom:2px solid #fff!important;
+  transform:rotate(-45deg)!important;
+}
+.gear-assignment-check input:indeterminate{background:#39251c!important;border-color:#fc4c02!important}
+.gear-assignment-check input:indeterminate:after{
+  content:""!important;display:block!important;width:9px!important;height:2px!important;
+  margin:7px 0 0 3px!important;background:#fc4c02!important;
+}
+.gear-assignment-check input:focus-visible{outline:2px solid #fc4c02!important;outline-offset:3px!important}
+.gear-assignment-row.is-assigned .gear-item-copy h3{color:#f2eee9!important}
+.gear-assignment-row.is-prepared{border-color:#754027!important;background:#241e1b!important}
+.gear-assignment-state{
+  flex:none!important;color:#8f979c!important;font:700 6px/1.2 var(--mono)!important;
+  letter-spacing:.04em!important;text-align:right!important;
+}
+.gear-assignment-row.is-assigned .gear-assignment-state{color:#e18a62!important}
+.gear-assignment-row.is-prepared .gear-assignment-state{color:#fc4c02!important}
+.home-kit-adventure-note{
+  margin:10px 0 0!important;padding-top:9px!important;border-top:1px solid #34383c!important;
+  color:#9da4a8!important;font:9px/1.4 var(--sans)!important;
+}
