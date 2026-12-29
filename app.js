@@ -375,7 +375,7 @@
     const cover=featured?.photos?.[0]||"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=85";
     const filtered=entries.filter(e=>e.id!==featured?.id&&(!diarySearch||[e.title,e.place,e.description].join(" ").toLowerCase().includes(diarySearch.toLowerCase())));
     app.innerHTML=`<section class="screen-shell adventure-screen">
-      <header class="adventure-heading"><div class="adventure-code">VIVAC KIT <span> / 05 — PLANIFICACIÓN</span></div><div class="adventure-heading-row"><div><span class="adventure-kicker">CUADERNO DE EXPEDICIONES</span><h1>Aventura</h1><p>Prepara tu próxima salida. Guarda el camino recorrido.</p></div><span class="adventure-index">05</span></div></header>
+      <header class="adventure-hero"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1400&q=85" alt="" aria-hidden="true"><div class="adventure-hero-shade"></div><div class="adventure-hero-copy"><span>VIVAC KIT / 05 — PLANIFICACIÓN</span><h1>Aventura</h1><p>Prepara tu próxima salida. Guarda el camino recorrido.</p></div></header>
       ${featured?`<section class="adventure-feature">
         <img src="${escapeAttr(cover)}" alt="Paisaje de montaña de la aventura">
         <div class="adventure-feature-shade"></div>
