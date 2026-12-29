@@ -1276,3 +1276,55 @@ html,body,.app-shell,main{background:#000!important;background-image:none!import
 .guide-card:hover{border-color:#fc4c02!important}
 @media(max-width:390px){.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.guide-card{min-height:150px!important}}
 @media(min-width:700px){.guide-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+
+/* UNIFICACIÓN FINAL — tarjetas de Inicio y Guías como categorías de Inventario */
+/* Fondo negro continuo en toda la ventana, sin marcos del contenedor */
+html,body{width:100%;min-height:100%;margin:0!important;background:#000!important;background-image:none!important;}
+body{overflow-x:hidden!important;}
+#app,.app-shell,.app-shell main,main{width:100%!important;max-width:none!important;min-height:100dvh!important;margin:0!important;background:#000!important;background-image:none!important;box-shadow:none!important;border:0!important;}
+.app-shell{padding:0!important;}
+main{padding-top:0!important;}
+.screen-shell,.screen-shell>section,.screen-shell>header,.gear-mobile,.guide-library,.guide-library-content,.guide-detail-screen,.home-reference{background-color:#000!important;background-image:none!important;box-shadow:none!important;}
+.screen-shell{max-width:none!important;width:100%!important;}
+/* Guías: mismo radio, borde y composición que las categorías del Inventario */
+.guide-library .guide-grid{gap:10px!important;}
+.guide-library .guide-card{
+  border:1px solid #353b36!important;border-radius:14px!important;
+  overflow:hidden!important;background:#171b18!important;
+  box-shadow:none!important;transform:none!important;
+}
+.guide-library .guide-card:hover{border-color:#626a60!important;background:#171b18!important;}
+.guide-library .guide-card:focus-visible{outline:2px solid #858d7e!important;outline-offset:2px;}
+.guide-library .guide-card .guide-card-image img{border-radius:0!important;}
+.guide-library .guide-card .guide-card-copy h2{display:inline-block;padding:5px 10px;border-radius:20px;background:rgba(0,0,0,.38);color:#fff!important;}
+/* Inicio: tarjetas fotográficas verticales con acabado idéntico a Inventario */
+.home-reference .home-feature-grid{gap:10px!important;padding:0 14px!important;}
+.home-reference .home-feature{
+  position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;width:100%!important;height:clamp(148px,23vh,184px)!important;min-height:148px!important;
+  padding:12px!important;border:1px solid #353b36!important;border-radius:14px!important;
+  overflow:hidden!important;background-color:#171b18!important;background-position:center!important;background-size:cover!important;
+  box-shadow:none!important;text-align:center!important;
+}
+.home-reference .home-feature:before{
+  content:""!important;position:absolute!important;inset:0!important;z-index:0!important;
+  border:0!important;border-radius:inherit!important;background:rgba(0,0,0,.48)!important;box-shadow:none!important;
+}
+.home-reference .home-feature-copy{
+  position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;padding:0!important;text-align:center!important;
+}
+.home-reference .home-feature strong{
+  display:inline-block!important;margin:0!important;padding:5px 11px!important;border-radius:20px!important;
+  background:rgba(0,0,0,.34)!important;color:#fff!important;text-align:center!important;
+  font:650 clamp(17px,4.4vw,21px)/1.15 var(--sans)!important;letter-spacing:0!important;text-shadow:none!important;
+}
+.home-reference .home-feature small,.home-reference .home-feature-icon,.home-reference .home-feature-arrow{display:none!important;}
+.home-reference .home-feature:hover{transform:none!important;border-color:#626a60!important;}
+.home-reference .home-feature:focus-visible{outline:2px solid #858d7e!important;outline-offset:2px;}
+.home-reference .home-hero{margin-left:0!important;margin-right:0!important;border:0!important;border-radius:0!important;}
+@media(max-width:540px){
+  .home-reference .home-feature-grid{padding:0 14px!important;}
+  .guide-library .guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
