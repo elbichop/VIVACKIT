@@ -2221,3 +2221,10 @@ input[data-detail-trip-state]{
     height:185px!important;min-height:185px!important;max-height:185px!important;
   }
 }
+
+/* Refuerzo de color para los tres valores del reloj de Aventura */
+.adventure-feature .adventure-countdown>div>strong[data-countdown-days],
+.adventure-feature .adventure-countdown>div>strong[data-countdown-hours],
+.adventure-feature .adventure-countdown>div>strong[data-countdown-minutes]{
+  color:#fff!important;
+}
