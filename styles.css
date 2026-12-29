@@ -1392,3 +1392,92 @@ main{padding-top:0!important;}
   border-radius:14px!important;
   box-shadow:none!important;
 }
+
+
+/* CORRECCIÓN DEFINITIVA DE INICIO — ancho completo y cuadrícula 2×2 */
+.app-shell:has(.home-reference) main{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0 0 88px!important;
+  box-sizing:border-box!important;
+}
+.app-shell:has(.home-reference) #app,
+.app-shell:has(.home-reference) .home-reference{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+.home-reference .home-feature-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+  gap:9px!important;
+  margin:0!important;
+  padding:0 14px!important;
+}
+.home-reference .home-feature{
+  display:flex!important;
+  position:relative!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:91px!important;
+  height:91px!important;
+  max-height:91px!important;
+  margin:0!important;
+  padding:10px!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  border:1px solid #353b36!important;
+  border-radius:14px!important;
+  background-color:#171b18!important;
+  background-position:center!important;
+  background-size:cover!important;
+  box-shadow:none!important;
+}
+.home-reference .home-feature:before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  border:0!important;
+  border-radius:inherit!important;
+  background:rgba(0,0,0,.48)!important;
+  box-shadow:none!important;
+}
+.home-reference .home-feature-copy{
+  position:relative!important;
+  z-index:1!important;
+  display:flex!important;
+  width:100%!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  background:transparent!important;
+}
+.home-reference .home-feature strong{
+  display:block!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#fff!important;
+  text-align:center!important;
+  font:650 15px/1.2 var(--sans)!important;
+  text-shadow:none!important;
+}
+.home-reference .home-feature-icon,
+.home-reference .home-feature-arrow,
+.home-reference .home-feature small{display:none!important}
+.home-reference .home-feature:after{display:none!important;content:none!important}
