@@ -161,6 +161,7 @@
   function formatWeight(g){ return g>=1000?(g/1000).toFixed(2)+" kg":g+" g"; }
 
   function renderHome(){
+    if(homeCountdownTimer){clearInterval(homeCountdownTimer);homeCountdownTimer=null;}
     const latest=entries.filter(e=>e.date).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
     const today=new Date();today.setHours(0,0,0,0);
     const upcoming=entries.filter(e=>e.date&&new Date(e.date+"T00:00:00")>=today).sort((a,b)=>(a.date||"").localeCompare(b.date||""))[0];
@@ -376,7 +377,7 @@
 
 
   function openTrip(entry){
-    const f=document.querySelector("#tripForm"); f.reset(); f.elements.id.value=entry?.id||""; f.elements.title.value=entry?.title||""; f.elements.date.value=entry?.date||new Date(Date.now()+86400000).toISOString().slice(0,10); f.elements.place.value=entry?.place||""; f.elements.duration.value=entry?.duration||""; f.elements.distance.value=entry?.distance||""; f.elements.ascent.value=entry?.ascent||""; f.elements.description.value=entry?.description||""; f.elements.observations.value=entry?.observations||""; f.elements.gear.value=entry?.gear||"";
+    const f=document.querySelector("#tripForm"); f.reset(); f.elements.id.value=entry?.id||""; f.elements.title.value=entry?.title||""; const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);const localTomorrow=[tomorrow.getFullYear(),String(tomorrow.getMonth()+1).padStart(2,"0"),String(tomorrow.getDate()).padStart(2,"0")].join("-"); f.elements.date.value=entry?.date||localTomorrow; f.elements.place.value=entry?.place||""; f.elements.duration.value=entry?.duration||""; f.elements.distance.value=entry?.distance||""; f.elements.ascent.value=entry?.ascent||""; f.elements.description.value=entry?.description||""; f.elements.observations.value=entry?.observations||""; f.elements.gear.value=entry?.gear||"";
     document.querySelector("#tripDialogTitle").textContent=entry?"Editar aventura":"Nueva aventura";
     const dateLabel=f.elements.date.closest("label");if(dateLabel)dateLabel.firstChild.textContent="Fecha de inicio"; tripDialog.showModal();
   }
