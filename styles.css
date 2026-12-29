@@ -1965,3 +1965,90 @@ main{padding:0 0 106px!important;min-height:100dvh!important}
 .adventure-history-card{background:#202226!important}
 .adventure-history-placeholder{background:#292c30!important}
 .adventure-create-row{background:#201b18!important;border-color:#59311f!important}
+
+
+/* INVENTARIO — equipo asignado de forma independiente a cada aventura */
+.gear-adventures,.gear-assignment-list{
+  margin:0 0 15px!important;padding:15px!important;
+  background:#191b1e!important;border:1px solid #35383c!important;border-radius:12px!important;
+}
+.gear-adventures-heading{
+  display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;
+  padding-bottom:11px!important;margin-bottom:10px!important;border-bottom:1px solid #35383c!important;
+}
+.gear-adventures-heading span{
+  color:#fc4c02!important;font:700 8px/1.3 var(--mono)!important;letter-spacing:.14em!important;
+}
+.gear-adventures-heading h2{
+  margin:5px 0 0!important;color:#f1f2ed!important;font:700 21px/1.1 var(--sans)!important;letter-spacing:-.035em!important;
+}
+.gear-adventures-heading>small{
+  color:#92999e!important;font:700 8px/1.3 var(--mono)!important;letter-spacing:.08em!important;
+}
+.gear-adventures-intro,.gear-assignment-hint{
+  margin:0 0 12px!important;color:#a6abb0!important;font:11px/1.5 var(--sans)!important;
+}
+.gear-adventure-card{
+  display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;
+  margin-top:8px!important;padding:11px!important;background:#222529!important;
+  border:1px solid #383c40!important;border-radius:9px!important;text-align:left!important;
+}
+.gear-adventure-card-main{display:flex!important;flex:1!important;min-width:0!important;flex-direction:column!important;gap:4px!important}
+.gear-adventure-card-main small{color:#fc4c02!important;font:700 7px/1.3 var(--mono)!important;letter-spacing:.08em!important}
+.gear-adventure-card-main strong{overflow:hidden!important;color:#f0f1ec!important;font:650 13px/1.2 var(--sans)!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.gear-adventure-card-main>span{overflow:hidden!important;color:#9da4a8!important;font:10px/1.3 var(--sans)!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.gear-adventure-card-stats{display:flex!important;flex:none!important;flex-direction:column!important;align-items:flex-end!important;gap:3px!important}
+.gear-adventure-card-stats b{color:#f0f1ec!important;font:650 10px/1.2 var(--sans)!important;white-space:nowrap!important}
+.gear-adventure-card-stats b i{color:#92999e!important;font-style:normal!important;font-weight:500!important}
+.gear-adventure-card-stats small{color:#92999e!important;font:7px/1.2 var(--mono)!important;white-space:nowrap!important}
+.gear-adventure-arrow{flex:none!important;color:#fc4c02!important;font-size:16px!important}
+.gear-adventures-empty{padding:15px 4px!important;color:#969da1!important;font:11px/1.5 var(--sans)!important}
+.gear-adventure-detail-head{
+  display:flex!important;flex-direction:column!important;gap:13px!important;margin:0 0 13px!important;padding:4px 0 14px!important;
+  border-bottom:1px solid #35383c!important;
+}
+.gear-adventure-detail-head>div>span{color:#fc4c02!important;font:700 8px/1.3 var(--mono)!important;letter-spacing:.12em!important}
+.gear-adventure-detail-head h2{margin:6px 0 3px!important;color:#f1f2ed!important;font:700 22px/1.1 var(--sans)!important}
+.gear-adventure-detail-head p{margin:0!important;color:#a1a8ac!important;font:10px/1.4 var(--sans)!important}
+.gear-adventure-summary{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;
+  margin:0 0 14px!important;padding:13px!important;background:#191b1e!important;border:1px solid #35383c!important;border-radius:10px!important;
+}
+.gear-adventure-summary>div:not(.gear-adventure-summary-progress){display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important}
+.gear-adventure-summary strong{color:#f0f1ec!important;font:700 16px/1.1 var(--sans)!important;white-space:nowrap!important}
+.gear-adventure-summary>div>span{color:#92999e!important;font:7px/1.3 var(--mono)!important;letter-spacing:.06em!important}
+.gear-adventure-summary-progress{grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:10px!important;padding-top:10px!important;border-top:1px solid #35383c!important}
+.gear-adventure-summary-progress>b{color:#fc4c02!important;font:700 11px/1 var(--mono)!important}
+.gear-adventure-summary-progress>i{display:block!important;flex:1!important;height:6px!important;overflow:hidden!important;background:#34383c!important;border-radius:10px!important}
+.gear-adventure-summary-progress>i>span{display:block!important;height:100%!important;background:#fc4c02!important;border-radius:10px!important}
+.gear-assignment-list{padding:13px!important}
+.gear-assignment-row{
+  display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;
+  padding:10px 8px!important;background:#202226!important;border:1px solid #34383c!important;border-radius:8px!important;
+}
+.gear-assignment-row+.gear-assignment-row{margin-top:7px!important}
+.gear-assignment-row.is-assigned{border-color:#754027!important;background:#241e1b!important}
+.gear-assignment-check,.gear-trip-prepared{
+  display:flex!important;flex:none!important;flex-direction:column!important;align-items:center!important;gap:4px!important;
+  color:#92999e!important;font:700 6px/1.2 var(--mono)!important;letter-spacing:.04em!important;
+}
+.gear-assignment-check input,.gear-trip-prepared input{
+  appearance:none!important;width:17px!important;height:17px!important;margin:0!important;
+  border:1px solid #727a80!important;border-radius:4px!important;background:#151719!important;
+}
+.gear-assignment-check input:checked,.gear-trip-prepared input:checked{
+  border-color:#fc4c02!important;background:#fc4c02!important;
+  background-image:linear-gradient(45deg,transparent 42%,#fff 42%,#fff 53%,transparent 53%),linear-gradient(-45deg,transparent 48%,#fff 48%,#fff 59%,transparent 59%)!important;
+}
+.gear-assignment-row .gear-item-copy{flex:1!important;min-width:0!important}
+.gear-assignment-row .gear-item-copy h3{margin:0 0 4px!important;color:#f0f1ec!important;font:650 12px/1.2 var(--sans)!important}
+.gear-assignment-row .gear-item-copy p{margin:0 0 3px!important;color:#9da4a8!important;font:9px/1.3 var(--sans)!important}
+.gear-assignment-row .gear-item-copy small{color:#fc4c02!important;font:700 8px/1.2 var(--mono)!important}
+.gear-trip-prepared{padding-left:8px!important;border-left:1px solid #3b3e42!important}
+@media(max-width:390px){
+  .gear-adventures,.gear-assignment-list{padding:11px!important}
+  .gear-adventure-card{gap:7px!important;padding:9px!important}
+  .gear-adventure-card-stats b{font-size:9px!important}
+  .gear-assignment-row{gap:7px!important;padding:9px 6px!important}
+  .gear-assignment-check,.gear-trip-prepared{font-size:5px!important}
+}
