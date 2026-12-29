@@ -265,11 +265,14 @@
   }
   function renderGuideDetail(){
     const g=guides[currentGuide];
-    app.innerHTML='<section class="screen-shell guide-detail-screen"><header class="screen-masthead"><div class="screen-code">VK / FIELD MANUAL <span>03 — REFERENCE</span></div><div class="page-heading"><button class="secondary" id="guideBack">← Todas las guías</button><span>'+g.ref+'</span></div></header><section class="guide-detail"><img src="'+g.image+'" alt=""><article><div class="section-kicker">'+g.ref+' / GUÍA SIN CONEXIÓN</div><h1>'+g.title+'</h1><p>'+g.summary+'</p>'+g.sections.map(s=>{
+    app.innerHTML='<section class="screen-shell guide-detail-screen guide-reading-screen">'+
+      '<header class="guide-reading-header"><button class="guide-back-link" id="guideBack">← BIBLIOTECA DE GUÍAS</button><span class="guide-reading-ref">'+g.ref+' <i>/ MANUAL DE CAMPO</i></span></header>'+
+      '<section class="guide-reading-intro"><span class="guide-reading-kicker">VIVAC KIT / FIELD NOTES</span><h1>'+g.title+'</h1><p>'+g.summary+'</p><div class="guide-reading-meta"><span>'+String(g.sections.length).padStart(2,"0")+' TEMAS</span><span>LECTURA SIN CONEXIÓN</span></div></section>'+
+      '<article class="guide-reading-content">'+g.sections.map((s,i)=>{
       const isKnot=g.title==="NUDOS"&&s[3];
-      const steps=s[3]?(isKnot?'<div class="knot-step-grid">'+s[3].map((step,i)=>'<figure class="knot-step"><div class="knot-step-art">'+knotStepArt(s[0],i,s[3].length)+'</div><figcaption><b>'+String(i+1).padStart(2,"0")+'</b><span>'+step+'</span></figcaption></figure>').join("")+'</div>':'<ol>'+s[3].map(step=>'<li>'+step+'</li>').join("")+'</ol>'):"";
-      return '<section class="guide-topic"><h3>'+s[0]+'</h3><p>'+s[1]+'</p>'+(s[3]?'<div class="step-guide"><h4>'+(isKnot?'Cómo hacerlo · paso a paso':'Procedimiento')+'</h4>'+steps+'</div>':"")+'<div class="warning">'+s[2]+'</div></section>';
-    }).join("")+'<div class="data-note">Contenido y esquemas guardados en la aplicación. Los dibujos son esquemas didácticos simplificados: practica cada técnica sin carga y comprueba el montaje antes de usarlo. No uses estos nudos para escalada, rescate, suspensión de personas ni cargas críticas.</div></article></section></section>';
+      const steps=s[3]?(isKnot?'<div class="knot-step-grid">'+s[3].map((step,j)=>'<figure class="knot-step"><div class="knot-step-art">'+knotStepArt(s[0],j,s[3].length)+'</div><figcaption><b>'+String(j+1).padStart(2,"0")+'</b><span>'+step+'</span></figcaption></figure>').join("")+'</div>':'<ol>'+s[3].map(step=>'<li>'+step+'</li>').join("")+'</ol>'):"";
+      return '<section class="guide-topic"><div class="guide-topic-index">0'+(i+1)+' / NOTA DE CAMPO</div><h2>'+s[0]+'</h2><p>'+s[1]+'</p>'+(s[3]?'<div class="step-guide"><h3>'+(isKnot?'Cómo hacerlo · paso a paso':'Procedimiento')+'</h3>'+steps+'</div>':"")+'<div class="warning">'+s[2]+'</div></section>';
+    }).join("")+'<div class="data-note">Contenido y esquemas guardados en la aplicación. Los dibujos son esquemas didácticos simplificados: practica cada técnica sin carga y comprueba el montaje antes de usarlo. No uses estos nudos para escalada, rescate, suspensión de personas ni cargas críticas.</div></article></section>';
     document.querySelector("#guideBack").onclick=()=>{currentGuide=null;renderGuides();};
   }
 
@@ -306,19 +309,20 @@
     const routeKm=route.slice(1).reduce((sum,p,i)=>sum+haversine(route[i],p),0);
     const ascent=route.slice(1).reduce((sum,p,i)=>sum+(Number.isFinite(p.ele)&&Number.isFinite(route[i].ele)?Math.max(0,p.ele-route[i].ele):0),0);
     const descent=route.slice(1).reduce((sum,p,i)=>sum+(Number.isFinite(p.ele)&&Number.isFinite(route[i].ele)?Math.max(0,route[i].ele-p.ele):0),0);
-    app.innerHTML="<section class=\"screen-shell map-screen\"><header class=\"screen-masthead\"><div class=\"screen-code\">VK / NAVIGATION CONSOLE <span>04 — POSITION</span></div><div class=\"page-heading\"><div><div class=\"section-kicker\">MÓDULO 04 / ORIENTACIÓN Y TRACKS</div><h1>Mapa local</h1><p class=\"screen-deck\">Importación de rutas y registro de puntos de referencia.</p></div></div></header><div class=\"map-layout\">"+
-      "<section class=\"map-tools\"><div class=\"screen-block-label\">01 / HERRAMIENTAS DE POSICIÓN</div><p>Importa un archivo GPX guardado en tu móvil. La ruta y sus puntos se conservarán en este dispositivo y podrás verlos sin cobertura.</p>"+
-      "<label>Importar ruta GPX<input id=\"gpxFile\" type=\"file\" accept=\".gpx,application/gpx+xml,text/xml\"></label>"+
-      "<div class=\"form-row\"><label>Latitud<input id=\"mapLat\" type=\"number\" step=\"any\" placeholder=\"37.0000\"></label><label>Longitud<input id=\"mapLon\" type=\"number\" step=\"any\" placeholder=\"-5.0000\"></label></div>"+
-      "<div class=\"map-action-row\"><button class=\"secondary\" id=\"locateMe\">Mi posición</button><button class=\"primary\" id=\"saveWaypoint\">Guardar punto</button></div></section>"+
-      "</section><section class=\"offline-map-board\"><div class=\"offline-map-heading\"><span>MAPA LOCAL / GPX</span><span>"+route.length+" PUNTOS</span></div>"+
-      "<svg class=\"offline-map-svg\" viewBox=\"0 0 600 360\" role=\"img\" aria-label=\"Trazado GPX almacenado localmente\"><defs><pattern id=\"offlineGrid\" width=\"30\" height=\"30\" patternUnits=\"userSpaceOnUse\"><path d=\"M30 0H0V30\" fill=\"none\" stroke=\"#c9c4b5\" stroke-width=\".8\"/></pattern></defs><rect width=\"600\" height=\"360\" fill=\"#e9e7dc\"/><rect width=\"600\" height=\"360\" fill=\"url(#offlineGrid)\"/>"+
-      (routeD?"<path d=\""+routeD+"\" fill=\"none\" stroke=\"#52684a\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>":"<text x=\"300\" y=\"165\" text-anchor=\"middle\" fill=\"#697365\" font-size=\"15\">Importa un GPX para ver tu ruta</text>")+
-      waypoints.map(p=>"<g><circle cx=\""+px(p.lon)+"\" cy=\""+py(p.lat)+"\" r=\"8\" fill=\"#a45b3e\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\""+(px(p.lon)+11)+"\" y=\""+(py(p.lat)-10)+"\" fill=\"#a93608\" font-size=\"11\">"+escapeHTML(p.name||"Punto")+"</text></g>").join("")+"</svg>"+
-      "<div class=\"map-route-stats\"><div><span>DISTANCIA</span><strong>"+routeKm.toFixed(2)+" km</strong></div><div><span>DESNIVEL +</span><strong>"+Math.round(ascent)+" m</strong></div><div><span>DESNIVEL −</span><strong>"+Math.round(descent)+" m</strong></div></div>"+
-      "<p class=\"map-credit\">"+(saved.name?"Ruta: "+escapeHTML(saved.name):"No hay ruta cargada")+" · "+waypoints.length+" puntos guardados</p></div>"+
-      "<button class=\"secondary full\" id=\"clearOfflineMap\">Borrar datos del mapa</button>"+
-      "<div class=\"warning\">Este visor dibuja tracks y waypoints GPX sobre una cuadrícula, no cartografía topográfica. No muestra caminos, curvas de nivel ni obstáculos. Lleva un mapa topográfico offline fiable y brújula; no dependas solo del teléfono.</div></div></section>";
+    app.innerHTML='<section class="screen-shell map-screen map-field-screen">'+
+      '<header class="map-field-header"><div><span class="map-field-kicker">VIVAC KIT / NAVEGACIÓN</span><h1>Mapa de campo</h1><p>Tu track y tus referencias, disponibles en este dispositivo.</p></div><span class="map-field-index">04 <i> / 05</i></span></header>'+
+      '<section class="map-visual-panel"><div class="map-visual-top"><span><i></i> VISOR LOCAL / GPX</span><span>'+route.length+' PUNTOS DE TRACK</span></div>'+
+      '<div class="map-visual-canvas"><svg class="offline-map-svg" viewBox="0 0 600 360" role="img" aria-label="Visor de track GPX sobre cuadrícula local"><defs><pattern id="offlineGrid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#424942" stroke-width=".8"/></pattern><pattern id="offlineGridMinor" width="150" height="150" patternUnits="userSpaceOnUse"><path d="M150 0H0V150" fill="none" stroke="#596257" stroke-width="1.2"/></pattern></defs><rect width="600" height="360" fill="#141916"/><rect width="600" height="360" fill="url(#offlineGrid)"/><rect width="600" height="360" fill="url(#offlineGridMinor)"/>'+
+      (routeD?'<path d="'+routeD+'" fill="none" stroke="#fc4c02" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+px(route[0].lon)+'" cy="'+py(route[0].lat)+'" r="7" fill="#f3f2ec" stroke="#fc4c02" stroke-width="3"/><circle cx="'+px(route[route.length-1].lon)+'" cy="'+py(route[route.length-1].lat)+'" r="8" fill="#fc4c02" stroke="#f3f2ec" stroke-width="2"/>':'<g fill="#a5aea3" text-anchor="middle"><text x="300" y="165" font-size="15" letter-spacing="2">SIN TRACK CARGADO</text><text x="300" y="190" font-size="10">IMPORTA UN ARCHIVO GPX PARA EMPEZAR</text></g>')+
+      waypoints.map(p=>'<g><circle cx="'+px(p.lon)+'" cy="'+py(p.lat)+'" r="8" fill="#fc4c02" stroke="#f3f2ec" stroke-width="2"/><text x="'+(px(p.lon)+12)+'" y="'+(py(p.lat)-10)+'" fill="#f3f2ec" font-size="11">'+escapeHTML(p.name||"Punto")+'</text></g>').join("")+'</svg></div>'+
+      '<div class="map-route-stats"><div><span>DISTANCIA</span><strong>'+routeKm.toFixed(2)+' <small>km</small></strong></div><div><span>DESNIVEL +</span><strong>'+Math.round(ascent)+' <small>m</small></strong></div><div><span>DESNIVEL −</span><strong>'+Math.round(descent)+' <small>m</small></strong></div></div>'+
+      '<div class="map-visual-foot"><span>'+(saved.name?'RUTA / '+escapeHTML(saved.name):'ESPERANDO ARCHIVO GPX')+'</span><span>'+waypoints.length+' WAYPOINTS</span></div></section>'+
+      '<section class="map-control-panel"><div class="map-panel-heading"><span>HERRAMIENTAS DE CAMPO</span><small>IMPORTAR · POSICIÓN · MARCAR</small></div>'+
+      '<div class="map-tool-grid"><label class="map-import-control"><span class="map-tool-symbol">＋</span><span><b>Importar ruta GPX</b><small>Selecciona un archivo guardado en tu móvil</small></span><input id="gpxFile" type="file" accept=".gpx,application/gpx+xml,text/xml"></label>'+
+      '<button class="map-location-control" id="locateMe"><span class="map-tool-symbol">◎</span><span><b>Mi posición</b><small>Obtener coordenadas GPS</small></span></button></div>'+
+      '<div class="map-coordinate-row"><label>LATITUD<input id="mapLat" type="number" step="any" placeholder="37.0000"></label><label>LONGITUD<input id="mapLon" type="number" step="any" placeholder="-5.0000"></label><button class="primary" id="saveWaypoint">Guardar punto</button></div>'+
+      '<button class="map-clear-control" id="clearOfflineMap">Borrar datos del mapa</button></section>'+
+      '<p class="map-safety-note"><b>IMPORTANTE</b> Este visor muestra tracks y waypoints GPX sobre una cuadrícula; no incluye cartografía, caminos, curvas de nivel ni obstáculos. Lleva un mapa topográfico offline fiable y brújula. No dependas solo del teléfono.</p></section>';
     document.querySelector("#gpxFile").onchange=async e=>{
       const file=e.target.files[0];if(!file)return;
       try{const xml=new DOMParser().parseFromString(await file.text(),"application/xml");if(xml.querySelector("parsererror"))throw new Error("Archivo GPX no válido");
@@ -332,6 +336,7 @@
     document.querySelector("#saveWaypoint").onclick=()=>{const lat=Number(document.querySelector("#mapLat").value),lon=Number(document.querySelector("#mapLon").value);if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat>90||lon < -180||lon>180){alert("Introduce coordenadas válidas");return;}saved.waypoints.push({lat:lat,lon:lon,name:"Punto "+(saved.waypoints.length+1)});localStorage.setItem("vivac-kit-map",JSON.stringify(saved));renderMap();};
     document.querySelector("#clearOfflineMap").onclick=()=>{if(confirm("¿Borrar la ruta y los puntos guardados?")){localStorage.removeItem("vivac-kit-map");renderMap();}};
   }
+
   function renderDiary(){
     entries.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     const totalKm=entries.reduce((n,e)=>n+(Number(e.distance)||0),0),totalAscent=entries.reduce((n,e)=>n+(Number(e.ascent)||0),0);
