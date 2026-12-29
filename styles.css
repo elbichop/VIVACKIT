@@ -2131,3 +2131,35 @@ main{padding:0 0 106px!important;min-height:100dvh!important}
 .adventure-detail-actions .danger{background:#211b19!important;border:1px solid #713a2b!important;color:#ff916c!important}
 @media(min-width:700px){.adventure-detail-hero{margin-right:0!important;margin-left:0!important;border-radius:11px!important}.adventure-detail-content{grid-template-columns:1fr 1fr!important;align-items:start!important}.adventure-detail-prep,.adventure-detail-stats,.adventure-detail-actions{grid-column:1/-1!important}.adventure-detail-section{min-width:0!important}.adventure-detail-photos{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:430px){.adventure-detail-hero{margin-right:-14px!important;margin-left:-14px!important}.adventure-detail-content{gap:11px!important}.adventure-detail-prep,.adventure-detail-stats,.adventure-detail-section{padding:12px!important}.adventure-detail-hero-top{left:13px!important;right:13px!important}.adventure-detail-hero-top>span{font-size:7px!important}.adventure-detail-actions{grid-template-columns:1fr!important}}
+
+
+/* AJUSTES FINOS — controles de material y navegación */
+.gear-assignment-check input,
+.gear-trip-prepared input,
+input[data-detail-trip-state]{
+  box-sizing:border-box!important;
+  display:block!important;
+  flex:0 0 19px!important;
+  width:19px!important;
+  min-width:19px!important;
+  max-width:19px!important;
+  height:19px!important;
+  min-height:19px!important;
+  max-height:19px!important;
+  padding:0!important;
+  aspect-ratio:1/1!important;
+  align-self:center!important;
+}
+.gear-assignment-check{
+  flex:0 0 28px!important;
+  width:28px!important;
+  min-width:28px!important;
+}
+.app-shell:has(.home-reference) .bottom-nav button svg{
+  width:20px!important;
+  height:20px!important;
+  min-width:20px!important;
+  min-height:20px!important;
+  max-width:20px!important;
+  max-height:20px!important;
+}
