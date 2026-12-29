@@ -2689,3 +2689,28 @@ input[data-detail-trip-state]{
     display:grid!important;grid-template-columns:25px minmax(0,1fr)!important;align-items:center!important;
   }
 }
+
+
+/* NUDOS — índice y fichas en acordeón */
+.guide-detail-screen.knot-manual-screen .guide-reading-content{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion{overflow:hidden!important;margin:0!important;background:#191d20!important;border:1px solid #343a40!important;border-radius:12px!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion>summary{display:flex!important;align-items:center!important;gap:13px!important;min-height:76px!important;padding:13px 15px!important;list-style:none!important;cursor:pointer!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion>summary::-webkit-details-marker{display:none!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-number{display:grid!important;place-items:center!important;flex:none!important;width:36px!important;height:36px!important;border:1px solid #70402d!important;border-radius:9px!important;background:#2a1d18!important;color:#fc4c02!important;font:700 11px var(--mono)!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-title{display:grid!important;gap:4px!important;min-width:0!important;flex:1!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-title b{color:#f0f2ec!important;font:700 15px/1.2 var(--sans)!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-title small{color:#9ba4a9!important;font:11px/1.3 var(--sans)!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-toggle{display:grid!important;place-items:center!important;flex:none!important;width:28px!important;height:28px!important;border:1px solid #41484d!important;border-radius:50%!important;color:#fc4c02!important;font:20px/1 var(--sans)!important;transition:transform .2s ease!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion[open]>summary{border-bottom:1px solid #343a40!important;background:#202428!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion[open] .knot-accordion-toggle{transform:rotate(45deg)!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-body{padding:16px!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-body>p{margin:0!important;color:#c4cbd0!important;font:13px/1.6 var(--sans)!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-body .knot-purpose-label{margin-bottom:7px!important;color:#fc4c02!important;font:700 9px var(--mono)!important;letter-spacing:.1em!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-body .step-guide{margin-top:16px!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-body .step-guide h3{margin:0 0 10px!important;color:#aab3b8!important;font:700 9px var(--mono)!important;letter-spacing:.1em!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-body .knot-step-grid{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-body .knot-step{display:grid!important;grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr)!important;align-items:center!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-body .knot-step-art{min-height:105px!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-body .knot-step figcaption{padding:10px!important}
+.guide-detail-screen.knot-manual-screen .knot-accordion-body .warning{margin-top:14px!important;padding:11px 12px!important;background:#251a15!important;border-left:2px solid #fc4c02!important;border-radius:0 7px 7px 0!important;color:#e2c8b9!important;font:10px/1.55 var(--sans)!important}
+@media(max-width:390px){.guide-detail-screen.knot-manual-screen .knot-accordion-body .knot-step{grid-template-columns:1fr!important}.guide-detail-screen.knot-manual-screen .knot-accordion>summary{min-height:70px!important;padding:11px!important}}
