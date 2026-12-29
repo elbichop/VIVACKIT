@@ -261,13 +261,14 @@
       `:active?`
         <div class="gear-detail-top"><button class="gear-back" id="gearBack">← <span>CATEGORÍAS</span></button><div><span>INVENTARIO / CATEGORÍA</span><h2>${escapeHTML(active.label)}</h2><p>${groupItems.length} artículos · ${weight(groupItems)}</p></div></div>
         <section class="gear-tools"><label class="gear-search"><span aria-hidden="true">⌕</span><input id="gearSearch" type="search" value="${escapeAttr(gearSearch)}" placeholder="Buscar material..." aria-label="Buscar material"></label><button class="gear-reset-filter" id="clearGearFilter" aria-label="Limpiar búsqueda">×</button></section>
-        <section class="gear-items-section"><div class="gear-list-heading"><strong>MATERIAL</strong><span>${visible.length} elementos</span></div><div class="gear-list">${visible.map(g=>`<article class="gear-row"><label class="gear-check" aria-label="Marcar ${escapeAttr(g.name)} como preparado"><input type="checkbox" data-prepare="${g.id}" ${g.prepared?"checked":""}><span></span></label><div class="gear-item-copy"><h3>${escapeHTML(g.name)}</h3><p>${escapeHTML(g.category)} · ${g.quantity} ${g.quantity===1?"unidad":"unidades"}</p><small>${formatWeight(g.weight*g.quantity)}</small>${g.notes?`<small class="gear-note">${escapeHTML(g.notes)}</small>`:""}</div><div class="gear-actions"><button data-edit="${g.id}" aria-label="Editar ${escapeAttr(g.name)}">Editar</button><button data-delete="${g.id}" aria-label="Eliminar ${escapeAttr(g.name)}">×</button></div></article>`).join("")||'<p class="gear-empty">No hay material en esta categoría o que coincida con la búsqueda.</p>'}</div></section>
+        <section class="gear-items-section"><div class="gear-list-heading"><strong>MATERIAL</strong><span>${visible.length} elementos</span></div><div class="gear-list">${visible.map(g=>`<article class="gear-row"><label class="gear-check" aria-label="Marcar ${escapeAttr(g.name)} como preparado"><input type="checkbox" data-prepare="${g.id}" ${g.prepared?"checked":""}><span></span></label><div class="gear-item-copy"><h3>${escapeHTML(g.name)}</h3><p>${escapeHTML(g.category)} · ${g.quantity} ${g.quantity===1?"unidad":"unidades"}</p><small>${formatWeight(g.weight*g.quantity)}</small>${g.notes?`<small class="gear-note">${escapeHTML(g.notes)}</small>`:""}</div><div class="gear-actions"><button data-edit="${g.id}" aria-label="Editar ${escapeAttr(g.name)}">Editar</button><button data-delete="${g.id}" aria-label="Eliminar ${escapeAttr(g.name)}">×</button></div></article>`).join("")||'<p class="gear-empty">No hay material en esta categoría o que coincida con la búsqueda.</p>'}</div><button class="gear-add-category" id="addGear">＋ <span>Añadir equipo</span></button></section>
       `: `
         <div class="gear-category-title"><div><span>ORGANIZACIÓN DEL EQUIPO</span><h2>Categorías</h2></div><small>Selecciona un grupo para ver su material</small></div>
         <section class="gear-category-grid" aria-label="Categorías de equipo">${groups.map(g=>{const list=gear.filter(x=>g.categories.includes(x.category));return `<button class="gear-category-tile" data-category="${g.label}" style="--tile-image:url('${g.image}')"><span>${g.label}</span><small>${list.length} artículos · ${weight(list)}</small></button>`}).join("")}</section>
       `}
-      <button class="gear-add-fab" id="addGear">＋ <span>Añadir equipo</span></button></section>`;
-    document.querySelector("#addGear").onclick=()=>openItem();
+      </section>`;
+    const addGearButton=document.querySelector("#addGear");
+    if(addGearButton)addGearButton.onclick=()=>openItem(null,active?.categories[0]||CATEGORIES[0]);
     const search=document.querySelector("#gearSearch");
     if(search)search.oninput=e=>{const pos=e.target.selectionStart;gearSearch=e.target.value;renderGear();const field=document.querySelector("#gearSearch");field.focus();field.setSelectionRange(pos,pos);};
     app.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{gearFilter=b.dataset.category;gearSearch="";selectedAdventureGearId=null;renderGear();});
@@ -280,9 +281,9 @@
     app.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{if(confirm("¿Eliminar este objeto?")){await remove("gear",b.dataset.delete);gear=await getAll("gear");renderGear();}});
   }
 
-  function openItem(item){
+  function openItem(item,defaultCategory){
     const f=document.querySelector("#itemForm");
-    f.reset(); f.elements.id.value=item?.id||""; f.elements.name.value=item?.name||""; f.elements.category.value=item?.category||CATEGORIES[0]; f.elements.quantity.value=item?.quantity||1; f.elements.weight.value=item?.weight||0; f.elements.notes.value=item?.notes||"";
+    f.reset(); f.elements.id.value=item?.id||""; f.elements.name.value=item?.name||""; f.elements.category.value=item?.category||defaultCategory||CATEGORIES[0]; f.elements.quantity.value=item?.quantity||1; f.elements.weight.value=item?.weight||0; f.elements.notes.value=item?.notes||"";
     document.querySelector("#itemDialogTitle").textContent=item?"Editar material":"Añadir material"; itemDialog.showModal();
   }
 
