@@ -1252,3 +1252,27 @@ input[type=checkbox],.prep-item input{accent-color:#fc4c02!important}
 .guide-detail-screen .knot-step{background:#171c18!important;border-color:#3a413b!important}
 @media(max-width:430px){.guide-library .guide-hero{height:185px}.guide-library .guide-card-image{height:98px}.guide-library .guide-card-copy{padding:10px}.guide-library .guide-card-copy h2{font-size:12px}}
 @media(min-width:650px){.guide-library .guide-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* AJUSTE GLOBAL — negro mate, tarjetas de guía centradas y contraste naranja */
+html,body,.app-shell,main{background:#000!important;background-image:none!important}
+.screen-shell,.screen-masthead,.guide-library,.guide-library-content,.gear-screen,.diary-screen,.map-screen,.guide-detail-screen{background:#000!important}
+.screen-metrics,.screen-workspace,.guide-overview,.map-tools,.offline-map-board,.home-overview,.backup-panel,.stats,.trip-form{background:#111!important}
+/* Las superficies de acento naranja siempre llevan texto blanco */
+.primary,.primary:hover,.filters button.active,.bottom-nav button.active,.home-reference .home-brand-name em{color:#fff!important}
+/* Guías: tarjeta fotográfica completa con el título centrado */
+.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+.guide-card{display:block!important;position:relative!important;min-height:172px!important;height:clamp(150px,43vw,205px)!important;padding:0!important;background:#111!important;border:1px solid #343434!important;overflow:hidden!important;text-align:center!important}
+.guide-card:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0002 0%,#000b 100%);z-index:1;pointer-events:none}
+.guide-card:after{display:none!important}
+.guide-card .guide-card-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;padding:0!important}
+.guide-card .guide-card-image img{display:block!important;width:100%!important;height:100%!important;min-height:0!important;object-fit:cover!important;filter:saturate(.55) brightness(.62)!important}
+.guide-card .guide-card-image span{position:absolute!important;top:10px!important;left:10px!important;padding:4px 6px!important;background:#0009!important;color:#fff!important;font:700 8px var(--mono)!important}
+.guide-card .guide-card-copy{position:absolute!important;z-index:2!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:14px!important;text-align:center!important}
+.guide-card .guide-card-copy h2{margin:0!important;color:#fff!important;font:700 16px/1.15 var(--sans)!important;text-align:center!important}
+.guide-card .guide-card-copy p{margin:0!important;color:#fff!important;font:10px/1.4 var(--sans)!important;text-align:center!important;max-width:28ch}
+.guide-card .guide-card-copy small{color:#fff!important;font:700 8px var(--mono)!important;letter-spacing:.08em}
+.guide-card .guide-card-copy small b{color:#fff!important}
+.guide-card:hover{border-color:#fc4c02!important}
+@media(max-width:390px){.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.guide-card{min-height:150px!important}}
+@media(min-width:700px){.guide-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
