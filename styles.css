@@ -1705,3 +1705,36 @@ main{padding:0 0 106px!important;min-height:100dvh!important}
 .guide-reading-content .guide-topic .warning{margin-top:14px!important;padding:11px 12px!important;background:#251a15!important;border-left:2px solid #fc4c02!important;border-radius:0 7px 7px 0!important;color:#e2c8b9!important;font:10px/1.55 var(--sans)!important}
 .guide-reading-content .data-note{margin:16px 0!important;padding:13px!important;background:#191e19!important;border:1px solid #303a32!important;border-radius:10px!important;color:#9ea99d!important;font:10px/1.55 var(--sans)!important}
 @media(max-width:390px){.guide-reading-content .knot-step-grid{grid-template-columns:1fr!important}.guide-reading-content .guide-topic{padding:15px 13px!important}}
+
+
+/* MAPA — cabecera fotográfica reutilizando la imagen de su tarjeta de Inicio */
+.map-field-screen{padding:0 16px 34px!important}
+.map-hero{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  height:clamp(235px,38vh,330px)!important;min-height:235px!important;
+  margin:0 -16px 19px!important;background:#17231e!important;
+  border-bottom:1px solid #35463b!important;
+}
+.map-hero>img{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center 52%!important;
+  filter:saturate(.55) contrast(1.08) brightness(.66)!important;
+}
+.map-hero-shade{
+  position:absolute!important;inset:0!important;z-index:1!important;
+  background:linear-gradient(180deg,#0b120e24 0%,#0b120e12 28%,#0b120edb 100%)!important;
+}
+.map-hero-copy{
+  position:absolute!important;z-index:2!important;left:20px!important;right:20px!important;bottom:22px!important;
+}
+.map-hero-copy>span{
+  display:block!important;color:#fc4c02!important;
+  font:700 9px/1.3 var(--mono)!important;letter-spacing:.17em!important;
+}
+.map-hero-copy h1{
+  margin:8px 0 6px!important;color:#f4f4ef!important;
+  font:750 clamp(30px,8vw,42px)/1 var(--sans)!important;letter-spacing:-.05em!important;
+}
+.map-hero-copy p{margin:0!important;max-width:420px!important;color:#e0e5dd!important;font:12px/1.45 var(--sans)!important}
+@media(min-width:700px){.map-hero{margin-left:-16px!important;margin-right:-16px!important;height:310px!important}}
+@media(max-width:390px){.map-hero-copy{left:16px!important;right:16px!important;bottom:19px!important}}
