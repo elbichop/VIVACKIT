@@ -165,14 +165,17 @@
     const distance=latest&&Number(latest.distance)>0?Number(latest.distance).toLocaleString("es-ES",{maximumFractionDigits:1})+" km":"—";
     const ascent=latest&&Number(latest.ascent)>0?Math.round(Number(latest.ascent)).toLocaleString("es-ES")+" m":"—";
     app.innerHTML = `<section class="home-screen home-reference"><section class="home-hero"><img src="${escapeAttr(homeSettings.image)}" alt="Cumbres de montaña entre bosques"><div class="home-hero-shade"></div><div class="home-hero-top"><div class="home-brand-lockup"><svg class="home-mountain-mark" viewBox="0 0 150 82" aria-hidden="true"><path d="M5 70 48 14l16 22 13-16 68 50-37-23-14 12-18-20-15 19-16-13z" fill="none" stroke="currentColor" stroke-width="5"/><path d="m31 70 18-25 12 14 15-22 15 18 11-13 22 28" fill="none" stroke="currentColor" stroke-width="4"/></svg><div class="home-brand-name">${brandTitle}</div><div class="home-tagline">${escapeHTML(homeSettings.subtitle)}</div></div><button class="home-edit" id="editHome" aria-label="Ajustes de portada" title="Ajustes de portada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></button></div></section>
-    <div class="home-shortcut-heading"><span>VIVAC KIT / BASE DE OPERACIONES</span><h2>Prepara tu próxima salida</h2><small>CUATRO HERRAMIENTAS · TODO A MANO</small></div>
-    <section class="home-feature-grid" aria-label="Secciones principales">
-      <button class="home-feature home-feature-inventory" data-view="gear"><span class="home-feature-copy"><strong>Inventario</strong><small>Controla tu material y su peso.</small></span></button>
-      <button class="home-feature home-feature-guides" data-view="guides"><span class="home-feature-copy"><strong>Guías de campo</strong><small>Consulta técnicas y seguridad.</small></span></button>
-      <button class="home-feature home-feature-map" data-view="map"><span class="home-feature-copy"><strong>Mapa local</strong><small>Revisa tus tracks y waypoints.</small></span></button>
-      <button class="home-feature home-feature-diary" data-view="diary"><span class="home-feature-copy"><strong>Diario de campo</strong><small>Conserva el recuerdo de cada ruta.</small></span></button>
+    <section class="home-dashboard">
+      <section class="home-dashboard-card home-kit-status">
+        <div class="home-dashboard-label"><span>01 / EQUIPO</span><b>ESTADO DE PREPARACIÓN</b></div>
+        <div class="home-kit-progress-row"><strong>${pct()}<small>%</small></strong><div class="home-kit-progress"><i style="width:${pct()}%"></i></div></div>
+        <div class="home-kit-stats"><div><strong>${gear.length}</strong><span>ARTÍCULOS</span></div><div><strong>${formatWeight(gear.reduce((n,g)=>n+(Number(g.weight)||0)*(Number(g.quantity)||0),0))}</strong><span>PESO TOTAL</span></div><div><strong>${gear.filter(g=>g.prepared).length}/${gear.length}</strong><span>PREPARADOS</span></div></div>
+      </section>
+      <section class="home-dashboard-card home-last-outing">
+        <div class="home-dashboard-label"><span>02 / DIARIO</span><b>ÚLTIMA SALIDA</b></div>
+        ${latest?'<div class="home-outing-content"><div class="home-outing-main"><span class="home-outing-date">'+lastDate+'</span><h2>'+escapeHTML(latest.title||latest.place||"Salida de montaña")+'</h2><p>'+escapeHTML(latest.place||"Lugar no indicado")+'</p></div><div class="home-outing-metrics"><div><strong>'+distance+'</strong><span>DISTANCIA</span></div><div><strong>'+ascent+'</strong><span>DESNIVEL +</span></div></div></div>':'<div class="home-outing-empty"><strong>Aún no has registrado ninguna salida</strong><p>Cuando guardes una aventura en tu Diario, aquí tendrás a mano su resumen.</p></div>'}
+      </section>
     </section>
-
     </section>`;
     document.querySelector("#editHome").onclick=openHomeSettings;
   }
