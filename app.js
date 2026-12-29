@@ -11,6 +11,7 @@
   let entries = [];
   let currentView = "home";
   let gearFilter = "Todos";
+  let selectedAdventureGearId = null;
   let gearSearch = "";
   let diarySearch = "";
   let guideSearch = "";
@@ -139,7 +140,7 @@
       const photoFiles=[...f.getAll("photos")].filter(x=>x&&x.size);
       const photos=[];
       for(const file of photoFiles) photos.push(await compressPhoto(file));
-      const entry={id:id||cryptoId(),title:f.get("title").trim(),date:f.get("date"),place:f.get("place").trim(),description:f.get("description").trim(),observations:f.get("observations").trim(),duration:f.get("duration").trim(),distance:Number(f.get("distance"))||0,ascent:Number(f.get("ascent"))||0,gear:f.get("gear").trim(),photos:old?(photoFiles.length?[...(old.photos||[]),...photos]:(old.photos||[])):photos,updatedAt:Date.now()};
+      const entry={id:id||cryptoId(),title:f.get("title").trim(),date:f.get("date"),place:f.get("place").trim(),description:f.get("description").trim(),observations:f.get("observations").trim(),duration:f.get("duration").trim(),distance:Number(f.get("distance"))||0,ascent:Number(f.get("ascent"))||0,gear:f.get("gear").trim(),gearIds:Array.isArray(old?.gearIds)?old.gearIds:[],preparedGearIds:Array.isArray(old?.preparedGearIds)?old.preparedGearIds:[],photos:old?(photoFiles.length?[...(old.photos||[]),...photos]:(old.photos||[])):photos,updatedAt:Date.now()};
       await put("diary",entry); entries=await getAll("diary"); tripDialog.close(); renderView("diary");
     });
   }
@@ -220,7 +221,7 @@
   }
 
   function renderGear(){
-    const total=gear.reduce((n,g)=>n+g.weight*g.quantity,0),ready=gear.filter(g=>g.prepared).length;
+    const total=gear.reduce((n,g)=>n+(Number(g.weight)||0)*(Number(g.quantity)||0),0),ready=gear.filter(g=>g.prepared).length;
     const groups=[
       {label:"Refugio",categories:["Refugio"],image:"https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=700&q=80"},
       {label:"Mochila",categories:["Mochila","Descanso"],image:"https://images.unsplash.com/photo-1622260614153-03223fb72052?auto=format&fit=crop&w=700&q=80"},
@@ -231,16 +232,30 @@
     ];
     const active=groups.find(g=>g.label===gearFilter),groupItems=active?gear.filter(g=>active.categories.includes(g.category)):[];
     const visible=gear.filter(g=>(!active||active.categories.includes(g.category))&&(!gearSearch||[g.name,g.category,g.notes].join(" ").toLowerCase().includes(gearSearch.toLowerCase())));
-    const weight=list=>formatWeight(list.reduce((n,g)=>n+g.weight*g.quantity,0));
+    const weight=list=>formatWeight(list.reduce((n,g)=>n+(Number(g.weight)||0)*(Number(g.quantity)||0),0));
     const pctReady=gear.length?Math.round(ready/gear.length*100):0;
+    const trip=entries.find(e=>e.id===selectedAdventureGearId);
+    const ids=Array.isArray(trip?.gearIds)?trip.gearIds:[];
+    const doneIds=Array.isArray(trip?.preparedGearIds)?trip.preparedGearIds:[];
+    const assigned=gear.filter(g=>ids.includes(g.id)),done=assigned.filter(g=>doneIds.includes(g.id)).length;
+    const pct=assigned.length?Math.round(done/assigned.length*100):0;
+    const cards=entries.slice().sort((x,y)=>(x.date||"").localeCompare(y.date||"")).map(e=>{
+      const list=gear.filter(g=>(e.gearIds||[]).includes(g.id)),readyCount=list.filter(g=>(e.preparedGearIds||[]).includes(g.id)).length;
+      return '<button class="gear-adventure-card" data-adventure-gear="'+escapeAttr(e.id)+'"><span class="gear-adventure-card-main"><small>'+formatDate(e.date)+' · AVENTURA</small><strong>'+escapeHTML(e.title||e.place||"Aventura de montaña")+'</strong><span>'+escapeHTML(e.place||"Lugar por definir")+'</span></span><span class="gear-adventure-card-stats"><b>'+list.length+' <i>art.</i></b><b>'+weight(list)+'</b><small>'+readyCount+'/'+list.length+' preparados</small></span><span class="gear-adventure-arrow">↗</span></button>';
+    }).join("");
     app.innerHTML=`<section class="screen-shell gear-screen gear-mobile">
       <header class="gear-hero"><img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1100&q=85" alt="" aria-hidden="true"><div class="gear-hero-shade"></div><div class="gear-hero-copy"><span>VIVAC KIT / EQUIPO</span><h1>Inventario</h1><p>Todo tu material, bajo control.</p></div></header>
-      <section class="gear-status"><div class="gear-status-heading"><strong>ESTADO DEL EQUIPO</strong><span>${pctReady}% LISTO</span></div><div class="gear-progress"><i style="width:${pctReady}%"></i></div><div class="gear-stats"><div><strong>${gear.length}</strong><span>Artículos</span></div><div><strong>${weight(gear)}</strong><span>Peso total</span></div><div><strong>${ready}/${gear.length}</strong><span>Preparados</span></div></div></section>
-      ${active?`
+      <section class="gear-status"><div class="gear-status-heading"><strong>EQUIPO GENERAL</strong><span>${pctReady}% LISTO</span></div><div class="gear-progress"><i style="width:${pctReady}%"></i></div><div class="gear-stats"><div><strong>${gear.length}</strong><span>Artículos</span></div><div><strong>${formatWeight(total)}</strong><span>Peso total</span></div><div><strong>${ready}/${gear.length}</strong><span>Preparados</span></div></div></section>
+      ${!active&&!trip?`<section class="gear-adventures"><div class="gear-adventures-heading"><div><span>PLANIFICACIÓN</span><h2>Equipo por aventura</h2></div><small>${entries.length} SALIDAS</small></div><p class="gear-adventures-intro">Asigna artículos de tu inventario general a cada salida. El peso y la preparación se calculan por separado.</p>${cards||'<div class="gear-adventures-empty">Todavía no tienes aventuras. Cuando crees una, podrás preparar aquí su equipo.</div>'}</section>`:''}
+      ${trip?`
+        <div class="gear-adventure-detail-head"><button class="gear-back" id="gearAdventureBack">← <span>INVENTARIO</span></button><div><span>EQUIPO ASIGNADO / AVENTURA</span><h2>${escapeHTML(trip.title||trip.place||"Aventura")}</h2><p>${formatDate(trip.date)} · ${escapeHTML(trip.place||"Lugar por definir")}</p></div></div>
+        <section class="gear-adventure-summary"><div><strong>${assigned.length}</strong><span>ARTÍCULOS</span></div><div><strong>${weight(assigned)}</strong><span>PESO ASIGNADO</span></div><div><strong>${done}/${assigned.length}</strong><span>PREPARADOS</span></div><div class="gear-adventure-summary-progress"><b>${pct}%</b><i><span style="width:${pct}%"></span></i></div></section>
+        <section class="gear-assignment-list"><div class="gear-list-heading"><strong>SELECCIONA EL MATERIAL</strong><span>${gear.length} disponibles</span></div><p class="gear-assignment-hint">Marca lo que llevarás. Después podrás marcar su preparación solo para esta aventura.</p><div class="gear-list">${gear.map(g=>{const on=ids.includes(g.id),prepared=doneIds.includes(g.id);return `<article class="gear-assignment-row ${on?'is-assigned':''}"><label class="gear-assignment-check"><input type="checkbox" data-assign-gear="${escapeAttr(g.id)}" ${on?'checked':''}><span></span><b>INCLUIR</b></label><div class="gear-item-copy"><h3>${escapeHTML(g.name)}</h3><p>${escapeHTML(g.category)} · ${g.quantity} ${g.quantity===1?'unidad':'unidades'}</p><small>${formatWeight((Number(g.weight)||0)*(Number(g.quantity)||0))}</small></div>${on?`<label class="gear-trip-prepared"><input type="checkbox" data-trip-prepared="${escapeAttr(g.id)}" ${prepared?'checked':''}><span></span><b>PREPARADO</b></label>`:''}</article>`;}).join("")||'<p class="gear-empty">Añade artículos al inventario general para asignarlos a esta aventura.</p>'}</div></section>
+      `:active?`
         <div class="gear-detail-top"><button class="gear-back" id="gearBack">← <span>CATEGORÍAS</span></button><div><span>INVENTARIO / CATEGORÍA</span><h2>${escapeHTML(active.label)}</h2><p>${groupItems.length} artículos · ${weight(groupItems)}</p></div></div>
         <section class="gear-tools"><label class="gear-search"><span aria-hidden="true">⌕</span><input id="gearSearch" type="search" value="${escapeAttr(gearSearch)}" placeholder="Buscar material..." aria-label="Buscar material"></label><button class="gear-reset-filter" id="clearGearFilter" aria-label="Limpiar búsqueda">×</button></section>
         <section class="gear-items-section"><div class="gear-list-heading"><strong>MATERIAL</strong><span>${visible.length} elementos</span></div><div class="gear-list">${visible.map(g=>`<article class="gear-row"><label class="gear-check" aria-label="Marcar ${escapeAttr(g.name)} como preparado"><input type="checkbox" data-prepare="${g.id}" ${g.prepared?"checked":""}><span></span></label><div class="gear-item-copy"><h3>${escapeHTML(g.name)}</h3><p>${escapeHTML(g.category)} · ${g.quantity} ${g.quantity===1?"unidad":"unidades"}</p><small>${formatWeight(g.weight*g.quantity)}</small>${g.notes?`<small class="gear-note">${escapeHTML(g.notes)}</small>`:""}</div><div class="gear-actions"><button data-edit="${g.id}" aria-label="Editar ${escapeAttr(g.name)}">Editar</button><button data-delete="${g.id}" aria-label="Eliminar ${escapeAttr(g.name)}">×</button></div></article>`).join("")||'<p class="gear-empty">No hay material en esta categoría o que coincida con la búsqueda.</p>'}</div></section>
-      `:`
+      `: `
         <div class="gear-category-title"><div><span>ORGANIZACIÓN DEL EQUIPO</span><h2>Categorías</h2></div><small>Selecciona un grupo para ver su material</small></div>
         <section class="gear-category-grid" aria-label="Categorías de equipo">${groups.map(g=>{const list=gear.filter(x=>g.categories.includes(x.category));return `<button class="gear-category-tile" data-category="${g.label}" style="--tile-image:url('${g.image}')"><span>${g.label}</span><small>${list.length} artículos · ${weight(list)}</small></button>`}).join("")}</section>
       `}
@@ -248,10 +263,13 @@
     document.querySelector("#addGear").onclick=()=>openItem();
     const search=document.querySelector("#gearSearch");
     if(search)search.oninput=e=>{const pos=e.target.selectionStart;gearSearch=e.target.value;renderGear();const field=document.querySelector("#gearSearch");field.focus();field.setSelectionRange(pos,pos);};
-    app.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{gearFilter=b.dataset.category;gearSearch="";renderGear();});
+    app.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{gearFilter=b.dataset.category;gearSearch="";selectedAdventureGearId=null;renderGear();});
     const back=document.querySelector("#gearBack");if(back)back.onclick=()=>{gearFilter="Todos";gearSearch="";renderGear();};
-    const clear=document.querySelector("#clearGearFilter");if(clear)clear.onclick=()=>{gearSearch="";renderGear();};
-    app.querySelectorAll("[data-prepare]").forEach(c=>c.onchange=async()=>{const g=gear.find(x=>x.id===c.dataset.prepare);g.prepared=c.checked;await put("gear",g);renderGear();});
+    const tripBack=document.querySelector("#gearAdventureBack");if(tripBack)tripBack.onclick=()=>{selectedAdventureGearId=null;renderGear();};
+    app.querySelectorAll("[data-adventure-gear]").forEach(b=>b.onclick=()=>{selectedAdventureGearId=b.dataset.adventureGear;gearFilter="Todos";gearSearch="";renderGear();});
+    app.querySelectorAll("[data-assign-gear]").forEach(c=>c.onchange=async()=>{const e=entries.find(x=>x.id===selectedAdventureGearId);if(!e)return;const x=Array.isArray(e.gearIds)?[...e.gearIds]:[],p=Array.isArray(e.preparedGearIds)?[...e.preparedGearIds]:[];if(c.checked){if(!x.includes(c.dataset.assignGear))x.push(c.dataset.assignGear);}else{x.splice(x.indexOf(c.dataset.assignGear),1);const j=p.indexOf(c.dataset.assignGear);if(j>=0)p.splice(j,1);}e.gearIds=x;e.preparedGearIds=p;await put("diary",e);entries=await getAll("diary");renderGear();});
+    app.querySelectorAll("[data-trip-prepared]").forEach(c=>c.onchange=async()=>{const e=entries.find(x=>x.id===selectedAdventureGearId);if(!e)return;const p=Array.isArray(e.preparedGearIds)?[...e.preparedGearIds]:[];if(c.checked){if(!p.includes(c.dataset.tripPrepared))p.push(c.dataset.tripPrepared);}else{const j=p.indexOf(c.dataset.tripPrepared);if(j>=0)p.splice(j,1);}e.preparedGearIds=p;await put("diary",e);entries=await getAll("diary");renderGear();});
+    app.querySelectorAll("[data-prepare]").forEach(c=>c.onchange=async()=>{const g=gear.find(x=>x.id===c.dataset.prepare);g.prepared=c.checked;await put("gear",g);gear=await getAll("gear");renderGear();});
     app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openItem(gear.find(g=>g.id===b.dataset.edit)));
     app.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{if(confirm("¿Eliminar este objeto?")){await remove("gear",b.dataset.delete);gear=await getAll("gear");renderGear();}});
   }
@@ -371,7 +389,9 @@
     const latest=entries.filter(e=>e.date&&new Date(e.date+"T00:00:00")<today).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
     const featured=upcoming||latest;
     const totalKm=entries.reduce((n,e)=>n+(Number(e.distance)||0),0),totalAscent=entries.reduce((n,e)=>n+(Number(e.ascent)||0),0);
-    const prepared=gear.filter(g=>g.prepared).length,progress=gear.length?Math.round(prepared/gear.length*100):0;
+    const featuredGear=featured&&Array.isArray(featured.gearIds)?gear.filter(g=>featured.gearIds.includes(g.id)):gear;
+    const prepared=featured&&Array.isArray(featured.gearIds)?featuredGear.filter(g=>(featured.preparedGearIds||[]).includes(g.id)).length:gear.filter(g=>g.prepared).length;
+    const progress=featuredGear.length?Math.round(prepared/featuredGear.length*100):0;
     const cover=featured?.photos?.[0]||"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=85";
     const filtered=entries.filter(e=>e.id!==featured?.id&&(!diarySearch||[e.title,e.place,e.description].join(" ").toLowerCase().includes(diarySearch.toLowerCase())));
     app.innerHTML=`<section class="screen-shell adventure-screen">
@@ -383,7 +403,7 @@
         ${upcoming?`<div class="adventure-countdown" data-countdown-target="${new Date(upcoming.date+"T00:00:00").getTime()}"><div><strong data-countdown-days>00</strong><span>DÍAS</span></div><div><strong data-countdown-hours>00</strong><span>HORAS</span></div><div><strong data-countdown-minutes>00</strong><span>MINUTOS</span></div></div><span class="adventure-status">EN PREPARACIÓN</span>`:`<span class="adventure-status">AVENTURA REGISTRADA</span>`}
         <button class="adventure-feature-action" data-featured-entry="${featured.id}">VER AVENTURA <b>↗</b></button></div>
       </section>`:`<section class="adventure-empty-feature"><span class="adventure-kicker">TU PRÓXIMA EXPEDICIÓN</span><h2>La montaña te espera.</h2><p>Crea una aventura para empezar a preparar tu próxima salida.</p><button class="primary" id="addTripHero">+ Nueva aventura</button></section>`}
-      <section class="adventure-preparation"><div class="adventure-section-label"><span>01 / PREPARACIÓN</span><b>ESTADO DEL EQUIPO</b></div><div class="adventure-prep-top"><strong>${progress}<small>%</small></strong><div><b>${prepared} de ${gear.length} artículos preparados</b><span>Consulta tu inventario para completar el equipo.</span></div></div><div class="adventure-progress"><i style="width:${progress}%"></i></div><div class="adventure-stats"><div><span>AVENTURAS</span><strong>${entries.length}</strong></div><div><span>DISTANCIA TOTAL</span><strong>${totalKm.toFixed(1)} <small>km</small></strong></div><div><span>DESNIVEL +</span><strong>${Math.round(totalAscent)} <small>m</small></strong></div></div></section>
+      <section class="adventure-preparation"><div class="adventure-section-label"><span>01 / PREPARACIÓN</span><b>ESTADO DEL EQUIPO</b></div><div class="adventure-prep-top"><strong>${progress}<small>%</small></strong><div><b>${prepared} de ${featuredGear.length} artículos preparados</b><span>Consulta Inventario para asignar y preparar el material de esta salida.</span></div></div><div class="adventure-progress"><i style="width:${progress}%"></i></div><div class="adventure-stats"><div><span>AVENTURAS</span><strong>${entries.length}</strong></div><div><span>DISTANCIA TOTAL</span><strong>${totalKm.toFixed(1)} <small>km</small></strong></div><div><span>DESNIVEL +</span><strong>${Math.round(totalAscent)} <small>m</small></strong></div></div></section>
       <section class="adventure-create-row"><div><span class="adventure-kicker">PLANIFICA EL SIGUIENTE PASO</span><h2>¿A dónde vamos?</h2><p>Una ruta nueva empieza con un plan.</p></div><button class="primary" id="addTrip">+ Nueva aventura</button></section>
       <section class="adventure-history"><div class="adventure-section-label"><span>02 / ARCHIVO</span><b>AVENTURAS ANTERIORES</b></div><label class="search-field">Buscar en tus aventuras<input id="diarySearch" type="search" value="${escapeAttr(diarySearch)}" placeholder="Título, lugar o descripción"></label><div class="adventure-history-list">${filtered.map(e=>`<button class="adventure-history-card" data-entry="${e.id}">${e.photos?.[0]?`<img src="${e.photos[0]}" alt="">`:`<div class="adventure-history-placeholder">VK</div>`}<span class="adventure-history-copy"><small>${formatDate(e.date)} · ${escapeHTML(e.duration||"AVENTURA")}</small><strong>${escapeHTML(e.title||"Aventura de montaña")}</strong><span>${escapeHTML(e.place||"Lugar no indicado")}</span><i>${Number(e.distance)>0?Number(e.distance).toLocaleString("es-ES")+" km":"—"} <b>·</b> +${Number(e.ascent)||0} m</i></span><b class="adventure-card-arrow">↗</b></button>`).join("")||`<div class="adventure-history-empty">${entries.length?"No hay otras aventuras en el archivo.":"Tus aventuras aparecerán aquí cuando las vayas guardando."}</div>`}</div></section>
     </section>`;
@@ -411,10 +431,11 @@
   }
   function openEntryDetail(e){
     detailDialog.innerHTML="";
-    detailDialog.innerHTML=`<div class="dialog-header" style="margin:0;padding:10px 16px"><h2>${escapeHTML(e.title)}</h2><button type="button" class="icon-btn" data-close-detail>×</button></div><article style="padding:16px"><small>${formatDate(e.date)} · ${escapeHTML(e.place||"Lugar no indicado")}</small><h3>Descripción</h3><p>${escapeHTML(e.description||"Sin descripción")}</p><h3>Observaciones</h3><p>${escapeHTML(e.observations||"Sin observaciones")}</p><h3>Duración y material</h3><p>${escapeHTML(e.duration||"Sin duración")} · ${Number(e.distance)||0} km · +${Number(e.ascent)||0} m<br>${escapeHTML(e.gear||"Sin material indicado")}</p>${e.photos?.length?`<div class="detail-photo-grid">${e.photos.map(p=>`<img src="${p}" alt="Fotografía de la aventura">`).join("")}</div>`:""}<div style="display:flex;gap:8px"><button class="secondary" id="editEntry">Editar</button><button class="primary" id="deleteEntry">Eliminar</button></div></article>`;
+    detailDialog.innerHTML=`<div class="dialog-header" style="margin:0;padding:10px 16px"><h2>${escapeHTML(e.title)}</h2><button type="button" class="icon-btn" data-close-detail>×</button></div><article style="padding:16px"><small>${formatDate(e.date)} · ${escapeHTML(e.place||"Lugar no indicado")}</small><h3>Descripción</h3><p>${escapeHTML(e.description||"Sin descripción")}</p><h3>Observaciones</h3><p>${escapeHTML(e.observations||"Sin observaciones")}</p><h3>Duración y material</h3><p>${escapeHTML(e.duration||"Sin duración")} · ${Number(e.distance)||0} km · +${Number(e.ascent)||0} m<br>${escapeHTML(e.gear||"Sin material indicado")}</p><h3>Equipo de esta aventura</h3><p>${(Array.isArray(e.gearIds)?gear.filter(g=>e.gearIds.includes(g.id)).length:0)} artículos asignados · ${formatWeight((Array.isArray(e.gearIds)?gear.filter(g=>e.gearIds.includes(g.id)):[]).reduce((n,g)=>n+(Number(g.weight)||0)*(Number(g.quantity)||0),0))}</p><button class="secondary" id="manageEntryGear">Gestionar equipo asignado</button>${e.photos?.length?`<div class="detail-photo-grid">${e.photos.map(p=>`<img src="${p}" alt="Fotografía de la aventura">`).join("")}</div>`:""}<div style="display:flex;gap:8px"><button class="secondary" id="editEntry">Editar</button><button class="primary" id="deleteEntry">Eliminar</button></div></article>`;
     detailDialog.showModal();
     detailDialog.querySelector("[data-close-detail]").onclick=()=>detailDialog.close();
     detailDialog.querySelector("#editEntry").onclick=()=>{detailDialog.close();openTrip(e);};
+    detailDialog.querySelector("#manageEntryGear").onclick=()=>{detailDialog.close();selectedAdventureGearId=e.id;gearFilter="Todos";renderView("gear");};
     detailDialog.querySelector("#deleteEntry").onclick=async()=>{if(confirm("¿Eliminar esta aventura?")){await remove("diary",e.id);entries=await getAll("diary");detailDialog.close();renderDiary();}};
   }
   function formatDate(s){ if(!s)return "Fecha no indicada"; const d=new Date(s+"T12:00:00"); return d.toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric"}); }
