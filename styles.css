@@ -2361,3 +2361,98 @@ input[data-detail-trip-state]{
   .guide-reading-content .knot-step-art{min-height:126px!important}
   .guide-reading-content .knot-step figcaption{padding:10px 12px 12px!important}
 }
+
+
+/* GUÍAS — biblioteca fotográfica y fichas con cabecera editorial */
+.guide-library .guide-hero{
+  height:clamp(245px,39vh,330px)!important;
+  margin-bottom:15px!important;
+  border:0!important;
+}
+.guide-library .guide-hero>img{
+  filter:brightness(.62) saturate(.72) contrast(1.06)!important;
+  object-position:center 48%!important;
+}
+.guide-library .guide-hero-shade{
+  background:linear-gradient(180deg,#090b0b08 0%,#090b0b18 35%,#090b0beF 100%)!important;
+}
+.guide-library .guide-overview,
+.guide-library .guide-card,
+.guide-library .guide-search{
+  background:#191c20!important;border-color:#343a40!important;
+}
+.guide-library .guide-overview>p{color:#b4bbc0!important}
+.guide-library .guide-library-heading h2{color:#f3f4f1!important}
+.guide-library .guide-grid{gap:12px!important}
+.guide-library .guide-card{
+  border-radius:10px!important;
+  box-shadow:0 7px 20px #0003!important;
+}
+.guide-library .guide-card-image{
+  height:clamp(112px,28vw,158px)!important;
+  background:#24292d!important;
+}
+.guide-library .guide-card-image img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;filter:brightness(.78) saturate(.72) contrast(1.04)!important;
+  transition:transform .35s ease,filter .35s ease!important;
+}
+.guide-library .guide-card-copy{padding:13px!important}
+.guide-library .guide-card-copy h2{color:#f1f2ef!important;font-size:13px!important}
+.guide-library .guide-card-copy p{color:#adb5ba!important}
+.guide-library .guide-card-copy>small{border-color:#343a40!important}
+.guide-library .guide-card:active .guide-card-image img{transform:scale(1.035)!important}
+.guide-library .guide-card:focus-visible{outline:2px solid #fc4c02!important;outline-offset:3px!important}
+
+.guide-detail-hero{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  height:clamp(190px,32vh,265px)!important;min-height:190px!important;
+  margin:0 -17px 0!important;background:#171b1f!important;
+  border-bottom:1px solid #343a40!important;
+}
+.guide-detail-hero>img{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center 48%!important;
+  filter:brightness(.65) saturate(.72) contrast(1.08)!important;
+}
+.guide-detail-hero-shade{
+  position:absolute!important;inset:0!important;z-index:1!important;
+  background:linear-gradient(180deg,#080a0a18 0%,#080a0a08 25%,#080a0aeF 100%)!important;
+}
+.guide-detail-hero-copy{
+  position:absolute!important;z-index:2!important;left:19px!important;right:19px!important;bottom:19px!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;
+}
+.guide-detail-hero-copy>span{
+  color:#fc4c02!important;font:700 8px/1.3 var(--mono)!important;letter-spacing:.15em!important;
+}
+.guide-detail-hero-copy>strong{
+  color:#fff!important;font:800 clamp(26px,7vw,39px)/1 var(--sans)!important;letter-spacing:-.045em!important;
+}
+.guide-detail-hero-copy>small{
+  color:#e0e3e3!important;font:700 8px/1.3 var(--mono)!important;letter-spacing:.12em!important;
+}
+.guide-reading-header{border-bottom:0!important;padding-bottom:12px!important}
+.guide-reading-intro{padding-top:21px!important;border-color:#343a40!important}
+.guide-reading-intro>p{color:#b9c0c4!important}
+.guide-reading-meta{color:#929ba1!important}
+.guide-reading-content .guide-topic{background:#191c20!important;border-color:#343a40!important}
+.guide-content-index{background:#191c20!important;border-color:#343a40!important}
+.guide-reading-content .step-guide{border-color:#343a40!important}
+.guide-reading-content .step-guide ol li{background:#22262a!important;border-color:#3a4146!important}
+.guide-reading-content .knot-step{background:#22262a!important;border-color:#3a4146!important}
+.guide-reading-content .knot-step-art{background:#171c20!important}
+.guide-reading-content .knot-step-art svg rect:first-child{fill:#171c20!important;stroke:#3a4146!important}
+.guide-reading-content .knot-guide-card{background:#191c20!important;border-color:#3a4146!important}
+.guide-reading-content .guide-topic>p{color:#c4cbd0!important}
+.guide-reading-content .data-note{background:#1d2125!important;border-color:#343a40!important;color:#aeb6bb!important}
+@media(min-width:700px){
+  .guide-library .guide-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+  .guide-library .guide-card-image{height:150px!important}
+  .guide-detail-hero{border-radius:10px!important}
+}
+@media(max-width:390px){
+  .guide-library .guide-card-image{height:108px!important}
+  .guide-library .guide-card-copy{padding:10px!important}
+  .guide-detail-hero{height:185px!important;min-height:185px!important}
+}
