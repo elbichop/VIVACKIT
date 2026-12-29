@@ -2201,3 +2201,23 @@ input[data-detail-trip-state]{
   font:700 10px/1.2 var(--mono)!important;letter-spacing:.04em!important;
 }
 .gear-mobile .gear-add-category span{font:700 10px/1.2 var(--mono)!important}
+
+
+/* AVENTURA — acabado carbón y cabecera de detalle uniforme */
+.adventure-countdown strong{color:#fff!important}
+.adventure-feature,.adventure-empty-feature,
+.adventure-preparation,.adventure-history{
+  background:#191b1e!important;border-color:#34383b!important;
+}
+.adventure-history-card{
+  background:#202226!important;border-color:#34383b!important;
+}
+.adventure-history-placeholder{background:#292d30!important}
+.adventure-detail-hero{
+  height:205px!important;min-height:205px!important;max-height:205px!important;
+}
+@media(max-width:680px){
+  .adventure-detail-hero{
+    height:185px!important;min-height:185px!important;max-height:185px!important;
+  }
+}
