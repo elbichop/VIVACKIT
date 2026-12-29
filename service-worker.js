@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v47-back-arrows-next-to-titles";
+const CACHE = "vivac-kit-v48-guide-detail-knot-manual";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
