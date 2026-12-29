@@ -332,11 +332,7 @@
     }).join("");
     const contents=g.sections.map((section,i)=>'<a class="guide-content-link" href="#guide-topic-'+i+'"><b>'+String(i+1).padStart(2,"0")+'</b><span>'+section[0]+'</span><i aria-hidden="true">›</i></a>').join("");
     app.innerHTML='<section class="screen-shell guide-detail-screen guide-reading-screen '+(isKnots?'knot-manual-screen':'')+'">'+
-      '<header class="guide-reading-header"><span class="guide-reading-ref">'+g.ref+' <i>/ MANUAL DE CAMPO</i></span></header>'+
-      '<section class="guide-detail-hero"><img src="'+g.image+'" alt="" aria-hidden="true"><div class="guide-detail-hero-shade"></div><div class="guide-detail-hero-copy"><span>VIVAC KIT · '+g.ref+'</span><strong>'+g.title+'</strong><small>GUÍA DE CAMPO</small></div></section>'+
-      '<section class="guide-reading-intro"><span class="guide-reading-kicker">'+(isKnots?'CABUYERÍA · TÉCNICAS DE CAMPO':'NOTAS DE CAMPO')+'</span>'+
-      '<div class="guide-title-row"><button class="guide-back-link guide-title-back" id="guideBack" aria-label="Volver a las guías"><span class="back-icon" aria-hidden="true">‹</span></button><h1>'+g.title+'</h1></div>'+
-      '<p>'+g.summary+'</p><div class="guide-reading-meta"><span>'+String(g.sections.length).padStart(2,"0")+' '+(isKnots?'NUDOS Y TÉCNICAS':'APARTADOS')+'</span><span>LECTURA SIN CONEXIÓN</span></div></section>'+
+      '<section class="guide-hero guide-detail-hero"><img src="'+g.image+'" alt="" aria-hidden="true"><div class="guide-hero-shade"></div><div class="guide-hero-copy"><span>'+(isKnots?'CABUYERÍA · TÉCNICAS DE CAMPO':'NOTAS DE CAMPO')+' / '+g.ref+'</span><h1>'+g.title+'</h1><p>'+g.summary+'</p><small class="guide-detail-meta">'+String(g.sections.length).padStart(2,"0")+' '+(isKnots?'NUDOS Y TÉCNICAS':'APARTADOS')+' · LECTURA SIN CONEXIÓN</small></div><button class="guide-back-link guide-title-back" id="guideBack" aria-label="Volver a las guías"><span class="back-icon" aria-hidden="true">‹</span><span>GUÍAS</span></button></section>'+
       '<section class="guide-content-index"><div class="guide-content-index-head"><span>ÍNDICE DE CONTENIDOS</span><b>'+String(g.sections.length).padStart(2,"0")+'</b></div>'+contents+'</section>'+
       (isKnots?'<div class="knot-manual-note"><span>ANTES DE PRACTICAR</span><p>Utiliza una cuerda de práctica y comprueba cada montaje sin carga. Estas fichas son didácticas y no sustituyen formación presencial.</p></div>':"")+
       '<article class="guide-reading-content">'+topics+
