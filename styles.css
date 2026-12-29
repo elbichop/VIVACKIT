@@ -1911,3 +1911,57 @@ main{padding:0 0 106px!important;min-height:100dvh!important}
 .adventure-history-empty{padding:20px 10px!important;color:#8f9a90!important;font:11px/1.5 var(--sans)!important;text-align:center!important}
 @media(min-width:700px){.adventure-screen{max-width:920px!important;margin:0 auto!important}.adventure-feature{min-height:450px!important}.adventure-feature-copy{left:25px!important;right:25px!important;bottom:24px!important}.adventure-preparation{padding:18px!important}.adventure-history{padding:18px!important}}
 @media(max-width:390px){.adventure-create-row{align-items:flex-start!important;flex-direction:column!important}.adventure-create-row .primary{width:100%!important}.adventure-feature{min-height:370px!important}.adventure-section-label b{font-size:7px!important}}
+
+
+/* CABECERAS FOTOGRÁFICAS — altura común basada en Guías */
+.gear-mobile .gear-hero,.guide-library .guide-hero,.map-field-screen .map-hero,.adventure-screen .adventure-hero{
+  height:205px!important;min-height:205px!important;max-height:205px!important;
+}
+@media(max-width:680px){
+  .gear-mobile .gear-hero,.guide-library .guide-hero,.map-field-screen .map-hero,.adventure-screen .adventure-hero{
+    height:185px!important;min-height:185px!important;max-height:185px!important;
+  }
+}
+.adventure-hero{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  margin:0 -16px 15px!important;background:#151719!important;
+  border-bottom:1px solid #34383b!important;
+}
+.adventure-hero>img{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center 45%!important;
+  filter:brightness(.58) saturate(.48) contrast(1.05)!important;
+}
+.adventure-hero-shade{
+  position:absolute!important;inset:0!important;z-index:1!important;
+  background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.08) 85%)!important;
+}
+.adventure-hero-copy{
+  position:absolute!important;z-index:2!important;left:20px!important;right:20px!important;bottom:20px!important;
+}
+.adventure-hero-copy>span{
+  display:block!important;color:#d0d2cb!important;
+  font:700 9px/1.3 var(--mono)!important;letter-spacing:.16em!important;
+}
+.adventure-hero-copy h1{
+  margin:8px 0 6px!important;color:#f1f2ed!important;
+  font:750 clamp(29px,7vw,39px)/1 var(--sans)!important;letter-spacing:-.045em!important;
+}
+.adventure-hero-copy p{
+  margin:0!important;max-width:420px!important;color:#d0d2cb!important;
+  font:12px/1.5 var(--sans)!important;
+}
+/* Tarjetas de aventura en carbón neutro, sin matiz verde */
+.adventure-feature,.adventure-empty-feature,.adventure-preparation,.adventure-history,
+.adventure-history-card,.adventure-history-placeholder,.adventure-create-row{
+  background-color:#191b1e!important;border-color:#35383c!important;
+}
+.adventure-feature{background:#191b1e!important}
+.adventure-feature-shade{
+  background:linear-gradient(180deg,#08090a18 0%,#08090a30 32%,#08090aeF 100%)!important;
+}
+.adventure-empty-feature{background:#191b1e!important}
+.adventure-preparation,.adventure-history{background:#191b1e!important}
+.adventure-history-card{background:#202226!important}
+.adventure-history-placeholder{background:#292c30!important}
+.adventure-create-row{background:#201b18!important;border-color:#59311f!important}
