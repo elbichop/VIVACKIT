@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v44-clean-clickable-cards";
+const CACHE = "vivac-kit-v45-unified-back-navigation";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
