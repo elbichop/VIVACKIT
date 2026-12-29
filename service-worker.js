@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v52-guide-reading-modern";
+const CACHE = "vivac-kit-v53-knot-accordion";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
