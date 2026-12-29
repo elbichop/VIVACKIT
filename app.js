@@ -16,6 +16,7 @@
   let guideSearch = "";
   let currentGuide = null;
   let prepItems = [];
+  let homeCountdownTimer = null;
   let homeSettings = {id:"home",title:"VIVAC KIT",subtitle:"EXPLORA • PLANIFICA • DISFRUTA",image:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=85"};
 
   const seedGear = [
@@ -151,6 +152,7 @@
   function renderView(view){
     currentView=view;
     document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+    if(homeCountdownTimer){clearInterval(homeCountdownTimer);homeCountdownTimer=null;}
     if(view==="home")renderHome(); if(view==="gear")renderGear(); if(view==="guides")renderGuides(); if(view==="map")renderMap(); if(view==="diary")renderDiary();
     app.scrollTo?.(0,0); window.scrollTo({top:0,behavior:"instant"});
   }
@@ -159,11 +161,16 @@
   function formatWeight(g){ return g>=1000?(g/1000).toFixed(2)+" kg":g+" g"; }
 
   function renderHome(){
-    const latest=entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+    const latest=entries.filter(e=>e.date).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+    const today=new Date();today.setHours(0,0,0,0);
+    const upcoming=entries.filter(e=>e.date&&new Date(e.date+"T00:00:00")>=today).sort((a,b)=>(a.date||"").localeCompare(b.date||""))[0];
+    const featured=upcoming||latest;
+    const isUpcoming=!!upcoming;
     const brandTitle=homeSettings.title==="VIVAC KIT"?"VIVAC <em>KIT</em>":escapeHTML(homeSettings.title);
-    const lastDate=latest?formatDate(latest.date):"Sin registros";
-    const distance=latest&&Number(latest.distance)>0?Number(latest.distance).toLocaleString("es-ES",{maximumFractionDigits:1})+" km":"—";
-    const ascent=latest&&Number(latest.ascent)>0?Math.round(Number(latest.ascent)).toLocaleString("es-ES")+" m":"—";
+    const lastDate=featured?formatDate(featured.date):"Sin registros";
+    const distance=featured&&Number(featured.distance)>0?Number(featured.distance).toLocaleString("es-ES",{maximumFractionDigits:1})+" km":"—";
+    const ascent=featured&&Number(featured.ascent)>0?Math.round(Number(featured.ascent)).toLocaleString("es-ES")+" m":"—";
+    const countdownTarget=upcoming?new Date(upcoming.date+"T00:00:00").getTime():0;
     app.innerHTML = `<section class="home-screen home-reference"><section class="home-hero"><img src="${escapeAttr(homeSettings.image)}" alt="Cumbres de montaña entre bosques"><div class="home-hero-shade"></div><div class="home-hero-top"><div class="home-brand-lockup"><svg class="home-mountain-mark" viewBox="0 0 150 82" aria-hidden="true"><path d="M5 70 48 14l16 22 13-16 68 50-37-23-14 12-18-20-15 19-16-13z" fill="none" stroke="currentColor" stroke-width="5"/><path d="m31 70 18-25 12 14 15-22 15 18 11-13 22 28" fill="none" stroke="currentColor" stroke-width="4"/></svg><div class="home-brand-name">${brandTitle}</div><div class="home-tagline">${escapeHTML(homeSettings.subtitle)}</div></div><button class="home-edit" id="editHome" aria-label="Ajustes de portada" title="Ajustes de portada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></button></div></section>
     <section class="home-dashboard">
       <section class="home-dashboard-card home-kit-status">
@@ -172,13 +179,28 @@
         <div class="home-kit-stats"><div><strong>${gear.length}</strong><span>ARTÍCULOS</span></div><div><strong>${formatWeight(gear.reduce((n,g)=>n+(Number(g.weight)||0)*(Number(g.quantity)||0),0))}</strong><span>PESO TOTAL</span></div><div><strong>${gear.filter(g=>g.prepared).length}/${gear.length}</strong><span>PREPARADOS</span></div></div>
       </section>
       <section class="home-dashboard-card home-last-outing">
-        <div class="home-dashboard-label"><span>02 / DIARIO</span><b>ÚLTIMA SALIDA</b></div>
-        ${latest?'<div class="home-outing-content"><div class="home-outing-main"><span class="home-outing-date">'+lastDate+'</span><h2>'+escapeHTML(latest.title||latest.place||"Salida de montaña")+'</h2><p>'+escapeHTML(latest.place||"Lugar no indicado")+'</p></div><div class="home-outing-metrics"><div><strong>'+distance+'</strong><span>DISTANCIA</span></div><div><strong>'+ascent+'</strong><span>DESNIVEL +</span></div></div></div>':'<div class="home-outing-empty"><strong>Aún no has registrado ninguna salida</strong><p>Cuando guardes una aventura en tu Diario, aquí tendrás a mano su resumen.</p></div>'}
+        <div class="home-dashboard-label"><span>02 / AVENTURA</span><b>${isUpcoming?"PRÓXIMA SALIDA":featured?"ÚLTIMA AVENTURA":"PLAN DE MONTAÑA"}</b></div>
+        ${featured?(isUpcoming?`<div class="home-outing-content"><div class="home-outing-main"><span class="home-outing-date">${lastDate}</span><h2>${escapeHTML(featured.title||featured.place||"Nueva aventura")}</h2><p>${escapeHTML(featured.place||"Lugar por definir")}</p></div><div class="home-countdown" data-countdown-target="${countdownTarget}"><div><strong data-countdown-days>00</strong><span>DÍAS</span></div><div><strong data-countdown-hours>00</strong><span>HORAS</span></div><div><strong data-countdown-minutes>00</strong><span>MINUTOS</span></div></div><div class="home-outing-metrics"><div><strong>${distance}</strong><span>DISTANCIA</span></div><div><strong>${ascent}</strong><span>DESNIVEL +</span></div></div></div>`:`<div class="home-outing-content"><div class="home-outing-main"><span class="home-outing-date">${lastDate}</span><h2>${escapeHTML(featured.title||featured.place||"Aventura de montaña")}</h2><p>${escapeHTML(featured.place||"Lugar no indicado")}</p></div><div class="home-outing-metrics"><div><strong>${distance}</strong><span>DISTANCIA</span></div><div><strong>${ascent}</strong><span>DESNIVEL +</span></div></div></div>`):'<div class="home-outing-empty"><strong>Tu próxima aventura empieza aquí</strong><p>Crea una aventura y su cuenta atrás aparecerá automáticamente en Inicio.</p></div>'}
+        <button class="home-adventure-link" id="openAdventures">${featured?"VER AVENTURAS":"CREAR NUEVA AVENTURA"} <span>→</span></button>
       </section>
     </section>
     </section>`;
     document.querySelector("#editHome").onclick=openHomeSettings;
+    document.querySelector("#openAdventures").onclick=()=>renderView("diary");
+    if(upcoming){updateHomeCountdown();homeCountdownTimer=setInterval(updateHomeCountdown,60000);}
   }
+  function updateHomeCountdown(){
+    const counter=document.querySelector(".home-countdown");if(!counter)return;
+    const target=Number(counter.dataset.countdownTarget),now=Date.now(),remaining=Math.max(0,target-now);
+    const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.floor((remaining%3600000)/60000);
+    const pad=n=>String(n).padStart(2,"0");
+    counter.querySelector("[data-countdown-days]").textContent=pad(days);
+    counter.querySelector("[data-countdown-hours]").textContent=pad(hours);
+    counter.querySelector("[data-countdown-minutes]").textContent=pad(minutes);
+    const label=counter.closest(".home-last-outing")?.querySelector(".home-dashboard-label b");
+    if(label&&remaining===0)label.textContent="¡HOY COMIENZA!";
+  }
+
   function bindHomeSettings(){
     document.querySelector("#homeForm").addEventListener("submit",async e=>{
       e.preventDefault();const f=new FormData(e.currentTarget),file=f.get("imageFile");
@@ -343,10 +365,10 @@
   function renderDiary(){
     entries.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     const totalKm=entries.reduce((n,e)=>n+(Number(e.distance)||0),0),totalAscent=entries.reduce((n,e)=>n+(Number(e.ascent)||0),0);
-    app.innerHTML=`<section class="screen-shell diary-screen"><header class="screen-masthead"><div class="screen-code">VK / EXPEDITION LOG <span>05 — ARCHIVE</span></div><div class="page-heading"><div><div class="section-kicker">MÓDULO 05 / REGISTRO DE SALIDAS</div><h1>Diario de campo</h1><p class="screen-deck">Memoria de rutas, vivacs y jornadas en la montaña.</p></div><button class="primary" id="addTrip">+ Nueva salida</button></div></header>
-      <section class="screen-metrics"><div class="screen-block-label">RESUMEN DE ACTIVIDAD <span>LOG DATA</span></div><div class="stats"><div class="stat"><span>Salidas</span><strong>${entries.length}</strong></div><div class="stat"><span>Distancia</span><strong>${totalKm.toFixed(1)} km</strong></div><div class="stat"><span>Desnivel +</span><strong>${Math.round(totalAscent)} m</strong></div></div></section>
-      <section class="screen-workspace diary-workspace"><div class="screen-block-label">01 / ARCHIVO DE EXPEDICIONES</div><label class="search-field">Buscar aventuras<input id="diarySearch" type="search" value="${escapeAttr(diarySearch)}" placeholder="Título, lugar o descripción"></label>
-      <div class="diary-list">${entries.filter(e=>!diarySearch||[e.title,e.place,e.description].join(" ").toLowerCase().includes(diarySearch.toLowerCase())).map(e=>`<button class="diary-card" data-entry="${e.id}">${e.photos?.[0]?`<img src="${e.photos[0]}" alt="">`:`<div class="diary-placeholder">${(e.place||e.title||"VK").slice(0,2).toUpperCase()}</div>`}<div><span>${formatDate(e.date)} · ${escapeHTML(e.duration||"Sin duración")}</span><h2>${escapeHTML(e.title)}</h2><p>${escapeHTML(e.description||e.observations||"Sin descripción")}</p></div></button>`).join("")||'<p>Aún no hay aventuras registradas.</p>'}</div></section></section>`;
+    app.innerHTML=`<section class="screen-shell diary-screen"><header class="screen-masthead"><div class="screen-code">VK / ADVENTURE LOG <span>05 — AVENTURAS</span></div><div class="page-heading"><div><div class="section-kicker">MÓDULO 05 / PLANIFICACIÓN Y RECUERDOS</div><h1>Aventura</h1><p class="screen-deck">Crea tu próxima salida y guarda cada experiencia en la montaña.</p></div><button class="primary" id="addTrip">+ Nueva aventura</button></div></header>
+      <section class="screen-metrics"><div class="screen-block-label">RESUMEN DE AVENTURAS <span>FIELD LOG</span></div><div class="stats"><div class="stat"><span>Aventuras</span><strong>${entries.length}</strong></div><div class="stat"><span>Distancia</span><strong>${totalKm.toFixed(1)} km</strong></div><div class="stat"><span>Desnivel +</span><strong>${Math.round(totalAscent)} m</strong></div></div></section>
+      <section class="screen-workspace diary-workspace"><div class="screen-block-label">01 / TUS AVENTURAS</div><label class="search-field">Buscar aventuras<input id="diarySearch" type="search" value="${escapeAttr(diarySearch)}" placeholder="Título, lugar o descripción"></label>
+      <div class="diary-list">${entries.filter(e=>!diarySearch||[e.title,e.place,e.description].join(" ").toLowerCase().includes(diarySearch.toLowerCase())).map(e=>`<button class="diary-card" data-entry="${e.id}">${e.photos?.[0]?`<img src="${e.photos[0]}" alt="">`:`<div class="diary-placeholder">${(e.place||e.title||"VK").slice(0,2).toUpperCase()}</div>`}<div><span>${formatDate(e.date)} · ${escapeHTML(e.duration||"Fecha de aventura")}</span><h2>${escapeHTML(e.title)}</h2><p>${escapeHTML(e.description||e.observations||"Aventura planificada o recuerdo de montaña.")}</p></div></button>`).join("")||'<p>Aún no has creado ninguna aventura.</p>'}</div></section></section>`;
     document.querySelector("#addTrip").onclick=()=>openTrip();
     document.querySelector("#diarySearch").oninput=e=>{const pos=e.target.selectionStart;diarySearch=e.target.value;renderDiary();const field=document.querySelector("#diarySearch");field.focus();field.setSelectionRange(pos,pos);};
     app.querySelectorAll("[data-entry]").forEach(b=>b.onclick=()=>openEntryDetail(entries.find(e=>e.id===b.dataset.entry)));
@@ -354,8 +376,9 @@
 
 
   function openTrip(entry){
-    const f=document.querySelector("#tripForm"); f.reset(); f.elements.id.value=entry?.id||""; f.elements.title.value=entry?.title||""; f.elements.date.value=entry?.date||new Date().toISOString().slice(0,10); f.elements.place.value=entry?.place||""; f.elements.duration.value=entry?.duration||""; f.elements.distance.value=entry?.distance||""; f.elements.ascent.value=entry?.ascent||""; f.elements.description.value=entry?.description||""; f.elements.observations.value=entry?.observations||""; f.elements.gear.value=entry?.gear||"";
-    document.querySelector("#tripDialogTitle").textContent=entry?"Editar aventura":"Nueva aventura"; tripDialog.showModal();
+    const f=document.querySelector("#tripForm"); f.reset(); f.elements.id.value=entry?.id||""; f.elements.title.value=entry?.title||""; f.elements.date.value=entry?.date||new Date(Date.now()+86400000).toISOString().slice(0,10); f.elements.place.value=entry?.place||""; f.elements.duration.value=entry?.duration||""; f.elements.distance.value=entry?.distance||""; f.elements.ascent.value=entry?.ascent||""; f.elements.description.value=entry?.description||""; f.elements.observations.value=entry?.observations||""; f.elements.gear.value=entry?.gear||"";
+    document.querySelector("#tripDialogTitle").textContent=entry?"Editar aventura":"Nueva aventura";
+    const dateLabel=f.elements.date.closest("label");if(dateLabel)dateLabel.firstChild.textContent="Fecha de inicio"; tripDialog.showModal();
   }
   function openEntryDetail(e){
     detailDialog.innerHTML="";
