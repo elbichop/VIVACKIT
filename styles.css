@@ -2228,3 +2228,18 @@ input[data-detail-trip-state]{
 .adventure-feature .adventure-countdown>div>strong[data-countdown-minutes]{
   color:#fff!important;
 }
+
+
+/* Tarjetas interactivas: sin flechas, con respuesta visual al tocar o enfocar */
+.gear-adventure-card,.guide-card,.adventure-feature-action,.adventure-history-card,.home-adventure-link{
+  cursor:pointer!important;
+  transition:border-color .16s ease,background-color .16s ease,transform .16s ease!important;
+}
+.gear-adventure-card:focus-visible,.guide-card:focus-visible,
+.adventure-feature-action:focus-visible,.adventure-history-card:focus-visible,
+.home-adventure-link:focus-visible{
+  outline:2px solid #fc4c02!important;outline-offset:3px!important;
+}
+.gear-adventure-card:active,.guide-card:active,.adventure-history-card:active{
+  transform:scale(.99)!important;
+}
