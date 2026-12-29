@@ -2163,3 +2163,41 @@ input[data-detail-trip-state]{
   max-width:20px!important;
   max-height:20px!important;
 }
+
+
+/* AJUSTES SOLICITADOS — footer uniforme, alta por categoría y cuenta atrás */
+.app-shell:has(.home-reference) .bottom-nav{
+  width:min(900px,100%)!important;
+  height:76px!important;
+  padding:8px 8px max(8px,env(safe-area-inset-bottom))!important;
+  background:#101713f5!important;
+  border-top:1px solid var(--vk-line)!important;
+  box-shadow:0 -14px 34px #0007!important;
+  backdrop-filter:blur(18px)!important;
+}
+.app-shell:has(.home-reference) .bottom-nav button{
+  gap:5px!important;
+  color:#819086!important;
+}
+.app-shell:has(.home-reference) .bottom-nav button svg{
+  width:20px!important;height:20px!important;
+  min-width:20px!important;min-height:20px!important;
+  max-width:20px!important;max-height:20px!important;
+  stroke-width:1.55!important;
+}
+.app-shell:has(.home-reference) .bottom-nav button small{
+  font:9px var(--mono)!important;letter-spacing:.04em!important;
+}
+.app-shell:has(.home-reference) .bottom-nav button.active{color:#fc4c02!important}
+.app-shell:has(.home-reference) .bottom-nav button.active:before{
+  height:2px!important;background:#fc4c02!important;box-shadow:none!important;
+}
+.home-reference .home-countdown strong{color:#fff!important}
+.gear-mobile .gear-add-category{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  width:100%!important;min-height:43px!important;margin:12px 0 0!important;padding:10px 14px!important;
+  border:1px solid #fc4c02!important;border-radius:7px!important;
+  background:#fc4c02!important;color:#111!important;
+  font:700 10px/1.2 var(--mono)!important;letter-spacing:.04em!important;
+}
+.gear-mobile .gear-add-category span{font:700 10px/1.2 var(--mono)!important}
