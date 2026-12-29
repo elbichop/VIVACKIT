@@ -1608,3 +1608,28 @@ main{padding:0 0 106px!important;min-height:100dvh!important}
   font:500 12px/1.45 var(--sans)!important;
 }
 .home-reference .home-feature-index{display:none!important}
+
+
+/* CORRECCIÓN — velo oscuro a tamaño exacto de cada tarjeta de Inicio */
+.home-reference .home-feature{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  clip-path:inset(0 round 13px)!important;
+}
+.home-reference .home-feature::before{
+  content:""!important;
+  position:absolute!important;
+  top:0!important;right:0!important;bottom:0!important;left:0!important;
+  display:block!important;
+  width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;
+  margin:0!important;padding:0!important;
+  box-sizing:border-box!important;
+  border:0!important;border-radius:inherit!important;
+  transform:none!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.18) 30%,rgba(0,0,0,.86) 100%)!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+}
+.home-reference .home-feature-copy{position:relative!important;z-index:1!important}
