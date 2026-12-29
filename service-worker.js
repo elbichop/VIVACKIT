@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v41-home-footer-category-add-countdown";
+const CACHE = "vivac-kit-v42-adventure-charcoal-header-countdown";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
