@@ -2305,3 +2305,59 @@ input[data-detail-trip-state]{
 .adventure-title-row h1{margin:8px 0!important}
 .adventure-title-back{background:#111416d9!important;border-color:#ffffff55!important}
 .adventure-title-back .back-icon{color:#fc4c02!important}
+
+
+/* MANUAL DE CAMPO — índice y fichas de lectura */
+.guide-content-index{
+  margin:16px 0 18px!important;padding:14px!important;
+  background:#191d20!important;border:1px solid #34383b!important;border-radius:12px!important;
+}
+.guide-content-index-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin-bottom:8px!important;color:#fc4c02!important;font:700 9px/1.3 var(--mono)!important;letter-spacing:.12em!important}
+.guide-content-index-head b{font-size:10px!important}
+.guide-content-link{
+  display:flex!important;align-items:center!important;gap:11px!important;min-height:42px!important;
+  padding:7px 2px!important;border-top:1px solid #303438!important;color:#e3e6e3!important;
+  text-decoration:none!important;font:600 11px/1.35 var(--sans)!important;
+}
+.guide-content-link b{flex:0 0 25px!important;color:#fc4c02!important;font:700 9px var(--mono)!important}
+.guide-content-link span{flex:1!important}
+.guide-content-link i{color:#858d91!important;font:normal 20px/1 var(--sans)!important}
+.guide-content-link:active{color:#fc4c02!important}
+.guide-title-row{display:flex!important;align-items:center!important;gap:10px!important}
+.guide-title-row h1{min-width:0!important}
+.guide-reading-content .guide-topic{scroll-margin-top:16px!important;background:#191d20!important;border-color:#34383b!important;border-radius:11px!important}
+.guide-reading-content .guide-topic-index{color:#fc4c02!important}
+.guide-reading-content .guide-topic>p{color:#c3c8ca!important}
+.guide-reading-content .step-guide{border-color:#34383b!important}
+.guide-reading-content .step-guide h3{color:#fc4c02!important}
+.guide-reading-content .step-guide ol{padding:0!important;list-style:none!important;counter-reset:guide-step!important}
+.guide-reading-content .step-guide ol li{position:relative!important;min-height:38px!important;margin:7px 0!important;padding:10px 11px 10px 39px!important;background:#202428!important;border:1px solid #34383b!important;border-radius:8px!important;color:#d0d4d5!important;counter-increment:guide-step!important}
+.guide-reading-content .step-guide ol li:before{content:counter(guide-step,decimal-leading-zero)!important;position:absolute!important;left:11px!important;top:11px!important;color:#fc4c02!important;font:700 9px var(--mono)!important}
+.knot-manual-screen .guide-reading-intro{border-bottom:0!important;padding-bottom:14px!important}
+.knot-manual-screen .guide-reading-intro h1{font-size:clamp(34px,9vw,46px)!important}
+.knot-manual-screen .guide-content-index{margin-top:8px!important}
+.knot-manual-note{margin:0 0 16px!important;padding:13px 14px!important;background:#211a16!important;border:1px solid #493328!important;border-left:3px solid #fc4c02!important;border-radius:8px!important}
+.knot-manual-note>span,.knot-purpose-label{display:block!important;margin-bottom:6px!important;color:#fc4c02!important;font:700 8px/1.3 var(--mono)!important;letter-spacing:.13em!important}
+.knot-manual-note p{margin:0!important;color:#d0c4bc!important;font:11px/1.55 var(--sans)!important}
+.guide-reading-content .knot-guide-card{padding:17px!important;background:#191d20!important;border-color:#3a4144!important}
+.guide-reading-content .knot-guide-card h2{font-size:22px!important}
+.guide-reading-content .knot-purpose-label{margin-top:12px!important}
+.guide-reading-content .knot-guide-card>p{font-size:12px!important;line-height:1.6!important}
+.guide-reading-content .knot-guide-card .step-guide{margin-top:17px!important;padding-top:15px!important}
+.guide-reading-content .knot-step-grid{grid-template-columns:1fr!important;gap:11px!important}
+.guide-reading-content .knot-step{
+  display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;
+  align-items:center!important;min-height:125px!important;background:#202529!important;border-color:#3a4144!important;
+}
+.guide-reading-content .knot-step-art{display:flex!important;align-items:center!important;justify-content:center!important;min-height:116px!important;background:#171c1f!important}
+.guide-reading-content .knot-step-art svg{display:block!important;width:100%!important;height:auto!important;max-height:140px!important}
+.guide-reading-content .knot-step figcaption{align-items:flex-start!important;padding:12px!important;color:#d1d6d7!important;font-size:11px!important;line-height:1.5!important}
+.guide-reading-content .knot-step figcaption b{font-size:10px!important}
+.guide-reading-content .knot-guide-card .warning{background:#251a15!important;border-left-color:#fc4c02!important;color:#e3c9bb!important}
+.guide-reading-content .knot-guide-card .warning b{display:block!important;margin-bottom:5px!important;color:#fc4c02!important;font:700 8px var(--mono)!important;letter-spacing:.1em!important}
+.knot-manual-screen .data-note{background:#211a16!important;border-color:#493328!important;color:#c7b9af!important}
+@media(max-width:390px){
+  .guide-reading-content .knot-step{grid-template-columns:1fr!important}
+  .guide-reading-content .knot-step-art{min-height:126px!important}
+  .guide-reading-content .knot-step figcaption{padding:10px 12px 12px!important}
+}
