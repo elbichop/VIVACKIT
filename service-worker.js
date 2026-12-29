@@ -1,4 +1,4 @@
-const CACHE = "vivac-kit-v28-home-fullwidth-grid";
+const CACHE = "vivac-kit-v29-fullwidth-home-redesign";
 const BASE = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE,
