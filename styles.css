@@ -2243,3 +2243,36 @@ input[data-detail-trip-state]{
 .gear-adventure-card:active,.guide-card:active,.adventure-history-card:active{
   transform:scale(.99)!important;
 }
+
+
+/* NAVEGACIÓN ATRÁS — patrón único en todas las pantallas de detalle */
+.gear-back,.guide-back-link,.adventure-detail-back{
+  display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:9px!important;width:max-content!important;min-height:40px!important;
+  padding:5px 13px 5px 5px!important;
+  border:1px solid #41464b!important;border-radius:999px!important;
+  background:#171a1d!important;color:#f2f3ef!important;
+  font:600 11px/1 var(--sans)!important;letter-spacing:0!important;
+  text-transform:none!important;text-decoration:none!important;
+  cursor:pointer!important;white-space:nowrap!important;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease!important;
+}
+.gear-back .back-icon,.guide-back-link .back-icon,.adventure-detail-back .back-icon{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 29px!important;width:29px!important;height:29px!important;
+  border-radius:50%!important;background:#303438!important;color:#fc4c02!important;
+  font:400 25px/1 var(--sans)!important;
+}
+.gear-back:focus-visible,.guide-back-link:focus-visible,.adventure-detail-back:focus-visible{
+  outline:2px solid #fc4c02!important;outline-offset:3px!important;
+}
+.gear-back:hover,.guide-back-link:hover,.adventure-detail-back:hover{
+  background:#222629!important;border-color:#fc4c02!important;
+}
+.gear-back:active,.guide-back-link:active,.adventure-detail-back:active{
+  transform:scale(.97)!important;
+}
+.adventure-detail-back{
+  background:#111416d9!important;border-color:#ffffff55!important;color:#fff!important;
+}
+.adventure-detail-back .back-icon{background:#ffffff20!important;color:#fc4c02!important}
